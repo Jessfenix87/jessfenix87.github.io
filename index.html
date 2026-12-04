@@ -53,6 +53,13 @@ h1{font-size:clamp(24px,6vw,34px);line-height:1.05;margin:0;text-wrap:balance}
 @media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 .ogd summary{list-style:none;cursor:pointer}.ogd summary::-webkit-details-marker{display:none}.ogd summary h4{width:100%}.ogd summary h4::after{content:'';margin-left:auto;flex:none;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}.ogd[open] summary h4::after{transform:rotate(-135deg)}.ogmini{font-size:12.5px;font-weight:500;color:var(--mute);margin-left:2px}.ogb{display:grid;gap:12px;margin-top:12px}
 .nopt{display:grid;gap:4px}.nopt>button{width:100%}.nopt .hint{margin:0}
+.btn.wait{opacity:.6}
+#lock{position:fixed;inset:0;z-index:40;background:#153a7c;display:flex;align-items:center;justify-content:center;color:#fff;padding:20px}
+.lkb{width:100%;max-width:330px;display:grid;justify-items:center;gap:14px}.lklogo{font:700 54px/1 Inter,system-ui,sans-serif;letter-spacing:-1px}.lklogo span+span{color:#f0642a}
+#lock h2{margin:0;font-size:19px;font-weight:600}.lkdots{display:flex;gap:12px;min-height:16px}.lkdots i{width:14px;height:14px;border-radius:50%;border:2px solid #fff}.lkdots i.on{background:#fff}
+.lkmsg{min-height:20px;margin:0;font-size:14px;color:#ffd2c2;text-align:center}.lkpad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.lkpad button{height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;font-weight:500;padding:0}.lkpad button:active{background:rgba(255,255,255,.28)}.lkpad .ic{margin:0;width:30px;height:30px}.lkpad .x{background:transparent}
+.lkfoot{display:flex;gap:18px}.lklink{background:transparent;border:0;color:#c9d6f2;font-size:14px;min-height:40px;text-decoration:underline}
 .spill{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff}.spill.bad{background:#b42318}.spill.pend{background:#f0642a}
 .dzbtn{width:100%;border:1.5px dashed var(--bad);color:var(--bad);background:transparent}.danger{background:var(--bad);border-color:var(--bad);color:#fff}.danger:disabled{opacity:.45;cursor:not-allowed}
 .optd{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--field)}.optd summary{min-height:36px;display:flex;align-items:center}
@@ -571,13 +578,29 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <p class="hint">El respaldo trae órdenes, directorio remoto, QR y llaves, datos del negocio y numeración. Sirve para pasar a otro celular y para la mudanza a Google.</p></div>
   </section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Seguridad</h4>
-    <div><label class="chk" style="opacity:.6"><input type="checkbox" disabled> Pedir PIN o huella al abrir la app <span class="badge mini off" style="margin-left:6px">Próximamente</span></label><p class="hint">Lo trabajamos más adelante. Puede que la app de Claude no deje usar la huella; con la mudanza a Google sería más fácil.</p></div>
+    <label class="chk"><input type="checkbox" id="secPinOn"> Pedir PIN al abrir la app</label>
+    <div id="secPinBox" hidden class="ogb" style="margin:0"><div class="grid"><div><label for="secPin1">PIN nuevo (4 a 6 números)</label><input id="secPin1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div><div><label for="secPin2">Repítelo</label><input id="secPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div></div><div class="row" style="margin:0"><button type="button" class="primary" id="secPinSave">Guardar PIN</button><button type="button" class="ghost" id="secPinCancel">Cancelar</button></div></div>
+    <div id="secMore" hidden class="ogb" style="margin:0">
+      <label class="chk"><input type="checkbox" id="secBio"> Desbloquear con huella o rostro</label><p class="hint" id="secBioHint" style="margin-top:-6px"></p>
+      <div><label for="secAfter">Volver a pedir el PIN</label><select id="secAfter" autocomplete="off"><option value="0">Cada vez que vuelvas a la app</option><option value="60">Después de 1 minuto fuera</option><option value="300">Después de 5 minutos fuera</option><option value="1800">Después de 30 minutos fuera</option></select></div>
+      <button type="button" id="secChange">Cambiar PIN</button>
+    </div>
+    <p class="hint">Protege tus clientes y cobros si alguien toma tu celular. El PIN queda cifrado solo en este celular. Si lo olvidas, puedes borrar los datos de este celular y traerlos otra vez de Google.</p>
+  </section>
+  <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Notificaciones</h4>
+    <p class="hint" id="ntEst" style="margin:0"></p>
+    <button type="button" class="primary" id="ntAsk">Activar notificaciones</button>
+    <label class="chk"><input type="checkbox" id="ntPay"> Pagos pendientes</label>
+    <label class="chk"><input type="checkbox" id="ntGar"> Garantías por vencer (5 días hábiles o menos)</label>
+    <label class="chk"><input type="checkbox" id="ntSync"> Cambios sin subir a Google</label>
+    <button type="button" id="ntTest">Probar notificación</button>
+    <p class="hint">Avisan como máximo una vez al día, al abrir la app. Los avisos con la app cerrada llegan con el APK (fase 6).</p>
   </section>
   <section class="og dz"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>Zona de cuidado</h4>
     <div><button type="button" class="dzbtn" id="optClr">Limpiar los campos de la orden…</button><p class="hint">Borra lo que tienes en pantalla para empezar de cero. Pide confirmación antes.</p></div>
   </section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.4</b> · 04/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.5</b> · 04/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -587,6 +610,14 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   <ul class="vlist"><li>Se borran <b>todos los campos, fotos y firmas</b> de la orden que estás llenando (<b id="clrNum"></b>).</li><li>No toca las órdenes guardadas en el Registro, ni el directorio, ni el inventario.</li><li><b>No se puede deshacer.</b> Si la necesitas, primero toca Guardar o descarga el PDF como evidencia.</li></ul>
   <label class="chk"><input type="checkbox" id="clrOk"> Entiendo que se borra y no se puede recuperar</label>
   <div class="steps"><button type="button" class="danger" id="clrGo" disabled>Limpiar la orden</button><button type="button" class="ghost" id="clrNo">Cancelar</button></div>
+</div></div>
+<div id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lkT"><div class="lkb">
+  <div class="lklogo" aria-hidden="true"><span>K</span><span>S</span></div>
+  <h2 id="lkT">Ingresa tu PIN</h2>
+  <div class="lkdots" id="lkDots" aria-hidden="true"></div>
+  <p class="lkmsg" id="lkMsg" role="status"></p>
+  <div class="lkpad" id="lkPad"></div>
+  <div class="lkfoot"><button type="button" class="lklink" id="lkCancel" hidden>Cancelar</button><button type="button" class="lklink" id="lkForgot">¿Olvidaste el PIN?</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1483,6 +1514,84 @@ $('cfSend').onclick=()=>{if(!window.jspdf){toast('No se pudo cargar el generador
 ['waShare','waPdf','waOpen','waOldHint','rcptShare','rcptDl','cfWa'].forEach(id=>{const e=$(id);if(e){e.hidden=true;e.dataset.off='1'}});
 $('btnWa').addEventListener('click',()=>{const u=$('vLink').value.trim();if(u)vQr(u).catch(()=>{})});
 {let cfMan=false,cfOrd='';$('cfNum').addEventListener('input',()=>{cfMan=!!$('cfNum').value.trim()});const _sync=sync;sync=function(){_sync();const n=$('num').value;if(n!==cfOrd){cfOrd=n;cfMan=false}if(!cfMan)$('cfNum').value=localTel($('cTel').value)}}
+
+/* v8.5 · WhatsApp directo al número con enlace del PDF guardado en Drive */
+const directOk=()=>nube.on()&&navigator.onLine;
+const kSnap=()=>snapshot().replace(/[$.\s]/g,'');async function pdfLink(blob,num,nombre){const b64=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(blob)});const d=await api('pdfLink',{num,nombre,b64});if(!d||!d.url)throw new Error('sin enlace');return d.url}
+const linkErr=e=>e&&e.srv&&/Acción desconocida/.test(e.message)?'Para enviar el enlace del PDF falta actualizar el cerebro en Apps Script (versión 8.1).':'No se pudo subir el PDF a Drive.';
+const WAIC='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg>';
+function openWa(tel,msg){const ph=intl(tel);if(!ph){toast('Escribe un número de WhatsApp válido');return false}const u=`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`;const w=window.open(u,'_blank');if(!w)location.href=u;return true}
+/* orden: se prepara el enlace al abrir la ventana de compartir */
+const _waSend=$('waSend').onclick;let wa={key:'',url:'',busy:false,gen:0};
+function waLbl(){const b=$('waSend');b.innerHTML=WAIC+(wa.busy?'Preparando el enlace del PDF…':'Enviar por WhatsApp');b.classList.toggle('wait',wa.busy);$('waNewHint').textContent=wa.url?'Abre el chat de ese número con el mensaje y el enlace para ver y descargar el PDF.':wa.busy?'Subiendo el PDF a tu Drive para mandarlo como enlace…':directOk()?'Abre el chat de ese número con el mensaje; el PDF queda en Descargas para adjuntarlo con el clip 📎.':'Sin conexión a la nube: abre el chat con el mensaje y deja el PDF en Descargas para adjuntarlo con el clip 📎.'}
+async function waPrep(){if(!directOk()||!window.jspdf){waLbl();return}const key=kSnap();if(wa.url&&wa.key===key){waLbl();return}
+ const pm=pdfMissing().concat(missing());if(pm.length){waLbl();return}
+ const g=++wa.gen;wa.busy=true;wa.url='';waLbl();
+ try{const d=await fillVQr(data());const blob=buildPdf(d);const url=await pdfLink(blob,d.num,`${d.num} orden de servicio`);if(g!==wa.gen)return;wa={key,url,busy:false,gen:g}}
+ catch(e){if(g!==wa.gen)return;wa.busy=false;toast(linkErr(e))}waLbl()}
+$('btnWa').addEventListener('click',()=>setTimeout(()=>{if(!$('waSheet').hidden)waPrep()},50));
+$('waSend').onclick=e=>{if(wa.busy){toast('Un momento: preparando el enlace del PDF…');return}
+ if(wa.url&&wa.key===kSnap()){if(openWa($('waNum').value,$('waMsg').value+`\n\n📄 Orden en PDF: ${wa.url}`))toast('Abriendo WhatsApp con el enlace del PDF');return}
+ _waSend.call($('waSend'),e)};
+/* confirmación de pago: el enlace se prepara solo mientras la ves */
+const _cfSend=$('cfSend').onclick;let cf={key:'',url:'',busy:false,gen:0},cfT;
+function cfLbl(){const b=$('cfSend');b.innerHTML=WAIC+(cf.busy?'Preparando el comprobante…':'Enviar comprobante por WhatsApp');b.classList.toggle('wait',cf.busy);const h=b.nextElementSibling;if(h&&h.classList.contains('hint'))h.textContent=cf.url?'Abre el chat de ese número con el mensaje y el enlace del comprobante en PDF.':'Abre el chat de ese número con el mensaje y deja el comprobante en Descargas: en el chat toca el clip 📎 → Documento y elígelo.'}
+async function cfPrep(){if($('confBody').hidden||!directOk()||!window.jspdf){cfLbl();return}const key=kSnap();if(cf.url&&cf.key===key){cfLbl();return}
+ const g=++cf.gen;cf.busy=true;cf.url='';cfLbl();
+ try{const blob=buildRcpt(data());const url=await pdfLink(blob,$('num').value,`${$('num').value} comprobante de pago`);if(g!==cf.gen)return;cf={key,url,busy:false,gen:g}}
+ catch(e){if(g!==cf.gen)return;cf.busy=false}cfLbl()}
+{const _s=sync;sync=function(){_s();clearTimeout(cfT);if(!$('confBody').hidden)cfT=setTimeout(cfPrep,900)}}
+$('cfSend').onclick=e=>{if(cf.busy){toast('Un momento: preparando el comprobante…');return}
+ if(cf.url&&cf.key===kSnap()){if(openWa($('cfNum').value,confMsg().replace('Te comparto el comprobante de pago en PDF.','Te comparto el comprobante de pago:')+`\n\n📄 Comprobante en PDF: ${cf.url}`))toast('Abriendo WhatsApp con el enlace del comprobante');return}
+ _cfSend.call($('cfSend'),e)};
+/* v8.5 · seguridad: PIN y huella */
+const sec=()=>store.get('ks-sec')||{},secSet=v=>store.set('ks-sec',v);
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function hashPin(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return b64u(b)}
+const FP='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v4M8.5 7.5a5 5 0 0 1 8.5 3.5v2a9 9 0 0 1-1 4M7 11a5 5 0 0 1 .3-1.7M7 14v-3M9.5 21a12 12 0 0 1-2-5M12 7a4 4 0 0 1 4 4v1.5M5 8a8 8 0 0 1 14 0"/></svg>';
+const BK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6H9l-6 6 6 6h11z"/><path d="m12 9 6 6m0-6-6 6"/></svg>';
+let lkBuf='',lkRes=null,lkFails=0,lkUntil=0;
+function lkDots(){const n=sec().len||4;$('lkDots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<lkBuf.length?'on':''}"></i>`).join('')}
+function lkPad(){const bio=!!sec().cred;$('lkPad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')+(bio?`<button type="button" data-a="bio" aria-label="Usar huella">${FP}</button>`:'<span></span>')+'<button type="button" data-n="0">0</button>'+`<button type="button" class="x" data-a="del" aria-label="Borrar">${BK}</button>`;
+ $('lkPad').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>lkKey(b.dataset.n));const bb=$('lkPad').querySelector('[data-a=bio]');if(bb)bb.onclick=lkBio;$('lkPad').querySelector('[data-a=del]').onclick=()=>{lkBuf=lkBuf.slice(0,-1);lkDots()}}
+async function lkKey(n){if(Date.now()<lkUntil){$('lkMsg').textContent=`Espera ${Math.ceil((lkUntil-Date.now())/1000)} s`;return}const s=sec();if(lkBuf.length>=(s.len||4))return;lkBuf+=n;lkDots();if(lkBuf.length<(s.len||4))return;
+ const ok=(await hashPin(lkBuf,s.salt))===s.hash;lkBuf='';if(ok){lkFails=0;lkDone(true)}else{lkFails++;$('lkMsg').textContent=lkFails>=5?'Demasiados intentos. Espera 30 segundos.':'PIN incorrecto';if(lkFails>=5){lkUntil=Date.now()+30000;lkFails=0}navigator.vibrate&&navigator.vibrate(120);lkDots()}}
+async function lkBio(){const s=sec();if(!s.cred)return;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(s.cred)}],userVerification:'required',timeout:60000}});lkDone(true)}catch(e){$('lkMsg').textContent='No se reconoció la huella; usa el PIN'}}
+function lkDone(ok){$('lock').hidden=true;document.body.style.overflow='';const r=lkRes;lkRes=null;if(ok)store.set('ks-sec-ok',Date.now());if(r)r(ok)}
+function lockShow(mode){return new Promise(res=>{lkRes=res;lkBuf='';$('lkMsg').textContent='';$('lkT').textContent=mode==='confirm'?'Confirma con tu PIN':'Ingresa tu PIN';$('lkCancel').hidden=mode!=='confirm';$('lkForgot').hidden=mode==='confirm';lkPad();lkDots();$('lock').hidden=false;document.body.style.overflow='hidden';if(mode!=='confirm'&&sec().cred)setTimeout(lkBio,350)})}
+$('lkCancel').onclick=()=>lkDone(false);
+document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))lkKey(e.key);else if(e.key==='Backspace'){lkBuf=lkBuf.slice(0,-1);lkDots()}});
+$('lkForgot').onclick=()=>{const b=$('lkForgot');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='¿Borrar los datos de este celular? Toca otra vez';$('lkMsg').textContent='Se borran solo de este celular; tus órdenes siguen en Google y las traes al conectar la nube con tu clave.';setTimeout(()=>{delete b.dataset.arm;b.textContent='¿Olvidaste el PIN?'},6000);return}
+ try{localStorage.clear()}catch(e){}try{indexedDB.deleteDatabase('kernelsoft')}catch(e){}location.reload()};
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{const s=sec();if(!s.hash)return;if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&$('lock').hidden&&Date.now()-hiddenAt>=(+s.after||0)*1000)lockShow('lock')});
+if(sec().hash)lockShow('lock');
+/* opciones de seguridad */
+async function bioAvail(){try{return!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+async function secPaint(){const s=sec(),on=!!s.hash;$('secPinOn').checked=on;$('secMore').hidden=!on;$('secPinBox').hidden=true;$('secBio').checked=!!s.cred;$('secAfter').value=String(s.after||0);const av=await bioAvail();$('secBio').disabled=!av;$('secBioHint').textContent=av?'Usa el lector de huella o el reconocimiento facial del teléfono. El PIN sigue sirviendo.':'Este teléfono o navegador no ofrece huella para páginas web. Puede funcionar al instalar el APK.'}
+$('secPinOn').addEventListener('change',async()=>{const s=sec();if($('secPinOn').checked&&!s.hash){$('secPinBox').hidden=false;$('secPin1').value='';$('secPin2').value='';$('secPin1').focus();return}
+ if(!$('secPinOn').checked&&s.hash){$('secPinOn').checked=true;optClose();const ok=await lockShow('confirm');$('optSheet').hidden=false;if(ok){secSet({});toast('Bloqueo con PIN quitado')}secPaint()}});
+$('secPinCancel').onclick=()=>{$('secPinBox').hidden=true;if(!sec().hash)$('secPinOn').checked=false};
+$('secPinSave').onclick=async()=>{const a=$('secPin1').value,b=$('secPin2').value;if(!/^\d{4,6}$/.test(a)){toast('El PIN debe tener de 4 a 6 números');$('secPin1').focus();return}if(a!==b){toast('Los dos PIN no coinciden');$('secPin2').focus();return}
+ const salt=b64u(crypto.getRandomValues(new Uint8Array(16))),s=sec();secSet(Object.assign(s,{salt,hash:await hashPin(a,salt),len:a.length,after:s.after||0}));$('secPin1').value=$('secPin2').value='';toast('PIN guardado: se pedirá al abrir la app');secPaint()};
+$('secChange').onclick=async()=>{optClose();const ok=await lockShow('confirm');$('optSheet').hidden=false;if(ok){$('secPinBox').hidden=false;$('secPin1').value='';$('secPin2').value='';$('secPin1').focus()}};
+$('secAfter').addEventListener('change',()=>{const s=sec();s.after=+$('secAfter').value;secSet(s);toast('Listo')});
+$('secBio').addEventListener('change',async()=>{const s=sec();if(!$('secBio').checked){delete s.cred;secSet(s);toast('Huella desactivada');return}
+ try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Kernel Soft'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'kernelsoft',displayName:'Kernel Soft'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+  s.cred=b64u(c.rawId);secSet(s);toast('Huella activada')}catch(e){$('secBio').checked=false;toast('No se pudo activar la huella')}});
+/* v8.5 · notificaciones */
+const ntCfg=()=>Object.assign({pay:true,gar:true,sync:true},store.get('ks-nt')||{});
+function ntPaint(){const p=window.Notification?Notification.permission:'na',c=ntCfg();$('ntEst').textContent=p==='granted'?'✅ Permiso concedido.':p==='denied'?'🔕 Bloqueadas. Para activarlas: en Chrome, toca el candado junto a la dirección → Permisos → Notificaciones → Permitir.':p==='na'?'Este navegador no permite notificaciones.':'Todavía no has dado permiso.';
+ $('ntAsk').hidden=p!=='default';[['ntPay','pay'],['ntGar','gar'],['ntSync','sync']].forEach(([id,k])=>{$(id).checked=!!c[k];$(id).disabled=p!=='granted'});$('ntTest').hidden=p!=='granted'}
+$('ntAsk').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}ntPaint();if(Notification.permission==='granted')ntCheck(true)};
+[['ntPay','pay'],['ntGar','gar'],['ntSync','sync']].forEach(([id,k])=>$(id).addEventListener('change',()=>{const c=ntCfg();c[k]=$(id).checked;store.set('ks-nt',c)}));
+async function ntShow(title,body,tag){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body,tag,icon:'icon-192.png',badge:'icon-192.png'};if(reg)await reg.showNotification(title,o);else new Notification(title,o)}catch(e){}}
+$('ntTest').onclick=()=>ntShow('Kernel Soft','Así se verán tus avisos.','prueba');
+function ntCheck(force){if(!window.Notification||Notification.permission!=='granted')return;const c=ntCfg(),hoy=iso(today()),once=k=>{if(!force&&store.get('ks-nt-'+k)===hoy)return false;store.set('ks-nt-'+k,hoy);return true};
+ if(c.pay){const pen=orders.filter(o=>moneyFrom(o.raw).s>0&&(o.raw.pEstado||'Pendiente')==='Pendiente');if(pen.length&&once('pay'))ntShow(`${pen.length} pago${pen.length===1?'':'s'} pendiente${pen.length===1?'':'s'}`,`Por cobrar: ${cop(pen.reduce((a,o)=>a+moneyFrom(o.raw).s,0))} · ${pen.slice(0,3).map(o=>o.raw.cNombre).join(', ')}`,'pagos')}
+ if(c.gar){const g=orders.filter(o=>{const st=status(parse(o.vence));return st&&!st.expired&&st.left<=5});if(g.length&&once('gar'))ntShow(`${g.length} garantía${g.length===1?'':'s'} por vencer`,g.slice(0,3).map(o=>`${o.num} ${o.raw.cNombre}`).join(' · '),'garantias')}
+ if(c.sync&&nube.on()&&cola.length&&(!lastSync||Date.now()-lastSync>864e5)&&once('sync'))ntShow(`${cola.length} cambio${cola.length===1?'':'s'} sin subir a Google`,'Abre la app con internet para que se envíen.','nube')}
+setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>ntCheck(false),1500)});
+{const _ob=$('optBtn').onclick;$('optBtn').onclick=()=>{_ob();secPaint();ntPaint()}}
 
 load();{const nums=new Set(orders.map(o=>o.num));let ch=0;dirList.forEach(r=>{if(r.orden&&!nums.has(r.orden)&&r.orden!==$('num').value){Object.assign(r,{orden:'',servicio:'',entrega:'',vence:''});ch++}});if(ch)store.set('ks-remotos',dirList)}lastC=$('cNombre').value;if(!$('rNombre').value)$('rNombre').value=lastC;renderPhotos();renderDir();renderReg();showEdit();bkCheck();
 applyOpts();{const t=localTel($('cTel').value);if(t!==$('cTel').value){$('cTel').value=t;saveDraft()}}addIcons();
