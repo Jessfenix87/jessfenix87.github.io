@@ -559,7 +559,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <div><button type="button" class="dzbtn" id="optClr">Limpiar los campos de la orden…</button><p class="hint">Borra lo que tienes en pantalla para empezar de cero. Pide confirmación antes.</p></div>
   </section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.0</b> · 04/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.1</b> · 04/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -1144,11 +1144,11 @@ async function closeOpened(saveFirst){const o=store.get('ks-open');if(!o)return;
  showEdit();showTab('orden');window.scrollTo({top:0});toast(`${o.num} ${saveFirst?'guardada y ':''}cerrada · `+(st&&st.cNombre?`volviste a ${$('num').value}`:`nueva orden ${$('num').value}`))}
 
 /* recordatorio semanal de respaldo */
-function bkCheck(){const last=store.get('ks-lastbk'),snz=store.get('ks-bksnooze')||0,now=Date.now(),days=last?Math.floor((now-last)/864e5):null;
+function bkCheck(){let bc=null;try{bc=bkNube()}catch(e){}if(bc){bkCloud=bc.due;$('bkBar').hidden=!bc.due;if(bc.due){$('bkTitle').textContent=bc.t;$('bkTxt').textContent=bc.x;$('bkNow').textContent='Enviar ahora'}return}bkCloud=false;$('bkNow').textContent='Descargar respaldo';const last=store.get('ks-lastbk'),snz=store.get('ks-bksnooze')||0,now=Date.now(),days=last?Math.floor((now-last)/864e5):null;
  const due=orders.length>0&&(days===null||days>=(+store.get('ks-bkfreq')||7))&&now>snz;$('bkBar').hidden=!due;if(!due)return;
  $('bkTitle').textContent=days===null?'Aún no tienes un respaldo':`Tu último respaldo fue hace ${days} días`;
  $('bkTxt').textContent=`Guárdalo en Drive: incluye ${orders.length===1?'tu orden':'tus '+orders.length+' órdenes'} con fotos y firmas.`}
-$('bkNow').onclick=()=>backup(true);
+let bkCloud=false;$('bkNow').onclick=()=>{if(bkCloud){enviarCola();toast('Enviando cambios a Google…')}else backup(true)};
 $('bkLater').onclick=()=>{store.set('ks-bksnooze',Date.now()+864e5);bkCheck();toast('Te lo recuerdo mañana')};
 /* validación antes de guardar, PDF o nueva orden */
 function pdfMissing(){const m=[];
@@ -1287,7 +1287,7 @@ $('optLogoIn').addEventListener('change',async e=>{const f=e.target.files[0];e.t
  const k=Math.min(1,600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
  if(!store.set('ks-logo',{src:cv.toDataURL('image/png'),w,h})){toast('El logo es muy pesado; prueba con uno más liviano');return}applyOpts();toast('Logo cambiado')}catch(err){toast('No se pudo usar esa imagen')}});
 $('optLogoRst').onclick=()=>{localStorage.removeItem('ks-logo');applyOpts();toast('Logo original')};
-function bkLastTxt(){const l=store.get('ks-lastbk');if(!l){$('optBkLast').innerHTML='<b>Aún no has hecho un respaldo.</b>';return}const d=Math.floor((Date.now()-l)/864e5),f=new Date(l);$('optBkLast').innerHTML=`Último respaldo: <b>${f.toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric'})} · ${f.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}</b> (${d?'hace '+d+' día'+(d===1?'':'s'):'hoy'})`}
+function bkLastTxt(){try{if(nube.on()){$('optBkLast').innerHTML=`<b>☁️ Copia en Google:</b> ${lastSync?new Date(lastSync).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'numeric',minute:'2-digit'}):'aún no'}${cola.length?` · <b>${cola.length} cambio(s) por subir</b>`:''}<br>Además, Google guarda una copia completa cada noche a las 3 a. m.<br><span style="opacity:.8">Respaldo descargado en el celular: ${store.get('ks-lastbk')?new Date(store.get('ks-lastbk')).toLocaleDateString('es-CO'):'ninguno'} (opcional).</span>`;return}}catch(e){}const l=store.get('ks-lastbk');if(!l){$('optBkLast').innerHTML='<b>Aún no has hecho un respaldo.</b>';return}const d=Math.floor((Date.now()-l)/864e5),f=new Date(l);$('optBkLast').innerHTML=`Último respaldo: <b>${f.toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric'})} · ${f.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}</b> (${d?'hace '+d+' día'+(d===1?'':'s'):'hoy'})`}
 $('optBkF').addEventListener('change',()=>{store.set('ks-bkfreq',+$('optBkF').value);localStorage.removeItem('ks-bksnooze');bkCheck();toast('Aviso de respaldo: '+$('optBkF').selectedOptions[0].textContent.toLowerCase())});
 
 
@@ -1377,9 +1377,12 @@ async function enviarCola(){if(enviando||!nube.on()||!cola.length)return;if(!nav
  catch(e){nubeErr=e.srv?e.message:'Sin conexión con Google';if(e.srv&&/Clave/.test(e.message)){toast('La clave de la nube no coincide: revísala en Opciones')}else if(e.srv){toast('La nube rechazó un cambio: '+e.message);cola.shift();store.set('ks-cola',cola)}else setTimeout(enviarCola,30000)}
  finally{enviando=false;pintarNube()}}
 window.addEventListener('online',()=>{enviarCola()});window.addEventListener('offline',pintarNube);
+/* v8.1 · con la nube conectada, la franja solo avisa si hay cambios que no han llegado a Google */
+function bkNube(){if(!nube.on())return null;const pend=cola.length,ref=lastSync||+(store.get('ks-nube-desde')||0),h=ref?Math.floor((Date.now()-ref)/36e5):null,snz=store.get('ks-bksnooze')||0;
+ const due=pend>0&&(h===null||h>=24)&&Date.now()>snz;return{due,t:`${pend} cambio${pend===1?'':'s'} sin subir a Google`,x:!navigator.onLine?'Estás sin internet. Tus últimos cambios solo están en este celular; se suben solos al volver la señal.':`Tus últimos cambios solo están en este celular${h?' desde hace '+(h>=48?Math.floor(h/24)+' días':h+' horas'):''}. Toca «Enviar ahora».`}}
 function pintarNube(){const p=$('syncPill'),s=$('nubeEst');let t,c;
  if(!nube.on()){t='';c=''}else if(!navigator.onLine){t='⚠️ Sin internet'+(cola.length?' · '+cola.length:'');c='bad'}else if(nubeErr){t='⚠️ '+nubeErr;c='bad'}else if(cola.length||enviando){t='⏳ Enviando '+(cola.length||'');c='pend'}else{t='☁️ Al día';c='ok'}
- p.hidden=!t;p.textContent=t;p.className='spill '+c;
+ p.hidden=!t;p.textContent=t;p.className='spill '+c;try{bkCheck()}catch(e){}
  if(s)s.textContent=!nube.on()?'Sin conectar. Escribe la clave secreta y toca «Conectar y probar».':!navigator.onLine?`Sin internet: ${cola.length} cambio(s) esperando. Se envían solos al volver la señal.`:nubeErr?`⚠️ ${nubeErr}. ${cola.length} cambio(s) pendientes.`:cola.length?`⏳ Enviando ${cola.length} cambio(s)…`:`✅ Todo guardado en Google${lastSync?' · '+new Date(lastSync).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'}):''}`}
 /* qué se envía y cuándo */
 let prevNums=new Set(orders.map(o=>o.num)),kvT=null;
@@ -1430,7 +1433,7 @@ async function subirTodo(){if(!nube.on()){toast('Primero conecta la nube');retur
 /* opciones de la nube */
 $('nubeUrl').value=nube.url();$('nubeClave').value=nube.clave();
 $('nubeProbar').onclick=async()=>{const u=$('nubeUrl').value.trim(),k=$('nubeClave').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)){toast('La URL debe terminar en /exec');return}if(!k){toast('Escribe la clave secreta');return}
- store.set('ks-nube-url',u);store.set('ks-nube-clave',k);$('nubeEst').textContent='Probando…';try{await api('ping');nubeErr='';toast('✅ Conectado con Google');pintarNube();await traerNube(true)}catch(e){nubeErr=e.srv?e.message:'No responde: revisa la URL y el internet';pintarNube();toast(nubeErr)}};
+ store.set('ks-nube-url',u);store.set('ks-nube-clave',k);if(!store.get('ks-nube-desde'))store.set('ks-nube-desde',Date.now());$('nubeEst').textContent='Probando…';try{await api('ping');nubeErr='';toast('✅ Conectado con Google');pintarNube();await traerNube(true)}catch(e){nubeErr=e.srv?e.message:'No responde: revisa la URL y el internet';pintarNube();toast(nubeErr)}};
 $('nubeSubir').onclick=()=>subirTodo();$('nubeTraer').onclick=()=>traerNube(true);
 $('nubeSalir').onclick=()=>{const b=$('nubeSalir');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='¿Desconectar este celular?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Desconectar este celular'},3500);return}localStorage.removeItem('ks-nube-clave');cola=[];store.set('ks-cola',cola);$('nubeClave').value='';pintarNube();toast('Celular desconectado de la nube (tus datos siguen en Google)')};
 pintarNube();setTimeout(()=>traerNube(false),1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&nube.on())enviarCola()});
