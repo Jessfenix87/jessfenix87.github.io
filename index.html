@@ -52,6 +52,7 @@ h1{font-size:clamp(24px,6vw,34px);line-height:1.05;margin:0;text-wrap:balance}
 @keyframes spIn{to{opacity:1;transform:none}}@keyframes spSw{to{transform:rotate(-28deg) scaleX(1)}}@keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes spFi{to{opacity:1}}@keyframes spLd{to{width:100%}}
 @media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 .ogd summary{list-style:none;cursor:pointer}.ogd summary::-webkit-details-marker{display:none}.ogd summary h4{width:100%}.ogd summary h4::after{content:'';margin-left:auto;flex:none;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}.ogd[open] summary h4::after{transform:rotate(-135deg)}.ogmini{font-size:12.5px;font-weight:500;color:var(--mute);margin-left:2px}.ogb{display:grid;gap:12px;margin-top:12px}
+.nopt{display:grid;gap:4px}.nopt>button{width:100%}.nopt .hint{margin:0}
 .spill{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff}.spill.bad{background:#b42318}.spill.pend{background:#f0642a}
 .dzbtn{width:100%;border:1.5px dashed var(--bad);color:var(--bad);background:transparent}.danger{background:var(--bad);border-color:var(--bad);color:#fff}.danger:disabled{opacity:.45;cursor:not-allowed}
 .optd{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--field)}.optd summary{min-height:36px;display:flex;align-items:center}
@@ -394,8 +395,10 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <p class="hint" id="confHint" style="margin:0">Se activa cuando el estado del pago está en «Pagado».</p>
     <div id="confBody" hidden>
       <p class="hint" style="margin:0">Mensaje para el cliente confirmando que recibiste su pago, con el recordatorio de garantía.</p>
+      <div style="margin-top:10px"><label for="cfNum">Enviar al número</label><input id="cfNum" inputmode="tel" autocomplete="off" placeholder="300 123 4567"><p class="hint">Viene el del cliente. Si pagó otra persona, escribe su número.</p></div>
+      <button type="button" class="wa" id="cfSend" style="width:100%;margin-top:10px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg>Enviar comprobante por WhatsApp</button>
       <div class="steps" style="margin-top:10px"><button type="button" class="wa shbtn" id="rcptShare" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Enviar PDF y mensaje (WhatsApp…)</button><button type="button" id="rcptDl" class="primary"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M12 10v7m-3-3 3 3 3-3"/></svg>1. Descargar comprobante</button><a class="btn wa" id="cfWa" href="#" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg>2. Abrir chat de WhatsApp</a></div>
-      <p class="hint">En el chat: clip 📎 → Documento → elige el comprobante en Descargas.</p>
+      <p class="hint">Abre el chat de ese número con el mensaje y deja el comprobante en Descargas: en el chat toca el clip 📎 → Documento y elígelo.</p>
       <p class="hint" style="margin:10px 0 0">Solo el mensaje, por otro medio:</p><div class="shr"><a class="btn" id="cfSms" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11H9l-4 4z"/><path d="M8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01" stroke-width="2.6"/></svg>SMS</a><a class="btn" id="cfMail" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Correo</a><button type="button" id="cfCopy">Copiar</button></div>
       
     </div>
@@ -497,9 +500,11 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   <div class="steps">
     <button type="button" class="wa shbtn" id="waShare" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Enviar PDF y mensaje (WhatsApp…)</button><button class="primary" type="button" id="waPdf">1. Descargar el PDF</button>
     <a class="btn wa" id="waOpen" href="https://wa.me/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01" stroke-width="2.6"/></svg>2. Abrir el chat de WhatsApp</a>
+    <button type="button" class="wa" id="waSend"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg>Enviar por WhatsApp</button>
     <button type="button" id="waCopy">Copiar resumen completo</button>
     <button type="button" class="ghost" id="waClose">Cerrar</button>
   </div>
+  <p class="hint" id="waNewHint">Abre el chat de ese número con el mensaje y deja el PDF en Descargas: en el chat toca el clip 📎 → Documento y elígelo.</p>
   <p class="hint" id="waOldHint">WhatsApp no deja adjuntar archivos desde un enlace. En el chat, toca el clip, elige Documento y busca el PDF en Descargas.</p>
 </div></div>
 <div class="sheet" id="valSheet" hidden role="alertdialog" aria-modal="true" aria-labelledby="valTitle"><div class="box">
@@ -524,9 +529,12 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   <h3 id="optTitle">Opciones</h3>
   <section class="og"><details class="ogd" id="nubeDet"><summary><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4 4 0 0 1-.5 10z"/></svg>Nube (Google)<span class="ogmini" id="nubeMini"></span></h4></summary><div class="ogb">
     <p class="hint" id="nubeEst" style="margin:0"></p>
-    <div><label for="nubeUrl">URL del cerebro (termina en /exec)</label><input id="nubeUrl" type="url" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-    <div><label for="nubeClave">Clave secreta</label><input id="nubeClave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="La que salió al ejecutar prepararBase"></div>
-    <div class="stack-btns"><button type="button" class="primary" id="nubeProbar">Conectar y probar</button><button type="button" id="nubeSubir">Subir todo a Google (mudanza)</button><button type="button" id="nubeTraer">Traer lo de Google ahora</button><button type="button" class="ghost" id="nubeSalir" style="color:var(--bad)">Desconectar este celular</button></div>
+    <div><label for="nubeUrl">URL del cerebro (termina en /exec)</label><p class="hint" style="margin:0 0 6px">Ya viene puesta. Solo se cambia si algún día publicamos un cerebro nuevo.</p><input id="nubeUrl" type="url" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div><label for="nubeClave">Clave secreta</label><input id="nubeClave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="La que salió al ejecutar prepararBase"><p class="hint">La clave que guardaste al preparar el cerebro. No la compartas: es la llave de tus datos.</p></div>
+    <div class="nopt"><button type="button" class="primary" id="nubeProbar">Conectar y probar</button><p class="hint"><b>Cuándo:</b> la primera vez en cada celular, o si cambiaste la clave. Pega la clave arriba y tócalo; debe salir «Conectado». Después ya no hace falta.</p></div>
+    <div class="nopt"><button type="button" id="nubeSubir">Subir todo a Google (mudanza)</button><p class="hint"><b>Cuándo:</b> solo al pasar datos de la app vieja (después de «Importar un respaldo» en Respaldo) o si sospechas que algo no subió. Envía todas las órdenes con fotos, directorio, inventario y datos del negocio. No duplica: si algo ya está, lo reemplaza.</p></div>
+    <div class="nopt"><button type="button" id="nubeTraer">Traer lo de Google ahora</button><p class="hint"><b>Cuándo:</b> casi nunca, porque la app lo hace sola cada vez que la abres. Úsalo si acabas de trabajar en otro celular o en el computador y quieres verlo ya. Trae órdenes, directorio, inventario, pagos y ajustes; las fotos llegan al abrir cada orden. No borra nada de este celular.</p></div>
+    <div class="nopt"><button type="button" class="ghost" id="nubeSalir" style="color:var(--bad)">Desconectar este celular</button><p class="hint"><b>Cuándo:</b> si vas a dejar de usar este celular, lo vas a prestar o vender. Deja de enviar y recibir; tus datos siguen seguros en Google. Para volver, pega la clave y toca «Conectar y probar». Pide tocarlo dos veces.</p></div>
     <p class="hint">Cada vez que tocas Guardar, la orden con sus fotos y firmas se copia a Google Drive y a la hoja. Sin internet, los cambios esperan y se envían solos al volver la señal.</p>
   </div></details></section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>Apariencia</h4>
@@ -569,7 +577,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <div><button type="button" class="dzbtn" id="optClr">Limpiar los campos de la orden…</button><p class="hint">Borra lo que tienes en pantalla para empezar de cero. Pide confirmación antes.</p></div>
   </section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.3</b> · 04/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.4</b> · 04/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -1456,11 +1464,25 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 const canShareFiles=(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]}))}catch(e){return false}})();
 async function sharePdf(r,text){if(!r)return;try{const f=new File([r.blob],r.name,{type:'application/pdf'});await navigator.share({files:[f],text});toast('Listo: revisa que se haya enviado')}catch(e){if(e&&e.name==='AbortError')return;toast('No se pudo compartir; usa «1. Descargar» y «2. Abrir chat»')}}
 async function orderPdfR(){if(!window.jspdf){toast('No se pudo cargar el generador de PDF. Revisa tu conexión.');return null}if(!guard('pdf'))return null;const d=await fillVQr(data());let blob;try{blob=buildPdf(d)}catch(e){toast('Error al crear el PDF');return null}pdfNube(d.num,blob);return{blob,name:(`${d.num} ${d.cli[0]}`.replace(/[\\/:*?"<>|]+/g,'').trim()||d.num)+'.pdf'}}
-if(canShareFiles){['wa','ing','gar','rcpt'].forEach(k=>$(k+'Share').hidden=false);['waPdf','waOpen','waNumBox','waOldHint'].forEach(id=>$(id).hidden=true);
+if(canShareFiles){['ing','gar'].forEach(k=>$(k+'Share').hidden=false);
  $('waShare').onclick=async()=>{const r=await orderPdfR();if(r)sharePdf(r,$('waMsg').value)};
  $('ingShare').onclick=async()=>sharePdf(await sendMini('ing'),ingMsg());
  $('garShare').onclick=async()=>sharePdf(await sendMini('gar'),garMsg());
  $('rcptShare').onclick=async()=>sharePdf(await sendMini('rcpt'),confMsg())}
+
+/* v8.4 · enviar directo al número: descarga el PDF y abre el chat */
+function pdfAlChat(blob,name,tel,msg){const ph=intl(tel);if(!ph){toast('Escribe un número de WhatsApp válido');return false}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);
+ const w=window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`,'_blank');if(!w)location.href=`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`;
+ toast('PDF en Descargas · en el chat toca 📎 → Documento');return true}
+const fname=t=>t.replace(/[\\/:*?"<>|]+/g,'').trim()+'.pdf';
+$('waSend').onclick=()=>{if(!window.jspdf){toast('No se pudo cargar el generador de PDF. Revisa tu conexión.');return}if(!guard('pdf'))return;const d=data();if(d.vLink&&vQrM[d.vLink])d.vQr=vQrM[d.vLink];let blob;try{blob=buildPdf(d)}catch(e){toast('Error al crear el PDF');return}
+ if(pdfAlChat(blob,fname(`${d.num} ${d.cli[0]}`),$('waNum').value,$('waMsg').value))pdfNube(d.num,blob)};
+$('cfSend').onclick=()=>{if(!window.jspdf){toast('No se pudo cargar el generador de PDF. Revisa tu conexión.');return}const d=data();let blob;try{blob=buildRcpt(d)}catch(e){toast('Error al crear el comprobante');return}
+ pdfAlChat(blob,fname(`Comprobante ${d.num} ${d.cli[0]}`),$('cfNum').value,confMsg())};
+['waShare','waPdf','waOpen','waOldHint','rcptShare','rcptDl','cfWa'].forEach(id=>{const e=$(id);if(e){e.hidden=true;e.dataset.off='1'}});
+$('btnWa').addEventListener('click',()=>{const u=$('vLink').value.trim();if(u)vQr(u).catch(()=>{})});
+{let cfMan=false,cfOrd='';$('cfNum').addEventListener('input',()=>{cfMan=!!$('cfNum').value.trim()});const _sync=sync;sync=function(){_sync();const n=$('num').value;if(n!==cfOrd){cfOrd=n;cfMan=false}if(!cfMan)$('cfNum').value=localTel($('cTel').value)}}
 
 load();{const nums=new Set(orders.map(o=>o.num));let ch=0;dirList.forEach(r=>{if(r.orden&&!nums.has(r.orden)&&r.orden!==$('num').value){Object.assign(r,{orden:'',servicio:'',entrega:'',vence:''});ch++}});if(ch)store.set('ks-remotos',dirList)}lastC=$('cNombre').value;if(!$('rNombre').value)$('rNombre').value=lastC;renderPhotos();renderDir();renderReg();showEdit();bkCheck();
 applyOpts();{const t=localTel($('cTel').value);if(t!==$('cTel').value){$('cTel').value=t;saveDraft()}}addIcons();
