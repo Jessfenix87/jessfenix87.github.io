@@ -491,7 +491,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 </div></div>
 <div class="sheet" id="waSheet" hidden role="dialog" aria-modal="true" aria-labelledby="waTitle"><div class="box">
   <h3 id="waTitle">Compartir orden por WhatsApp</h3>
-  <div><label for="waNum">Número de WhatsApp</label><input id="waNum" inputmode="tel" placeholder="300 123 4567"><p class="hint">Viene el del cliente; puedes cambiarlo por cualquier otro número.</p></div>
+  <div id="waNumBox"><label for="waNum">Número de WhatsApp</label><input id="waNum" inputmode="tel" placeholder="300 123 4567"><p class="hint">Viene el del cliente; puedes cambiarlo por cualquier otro número.</p></div>
   <div><label for="waMsg">Mensaje</label><textarea id="waMsg" rows="7"></textarea></div>
   <div class="steps">
     <button type="button" class="wa shbtn" id="waShare" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Enviar PDF y mensaje (WhatsApp…)</button><button class="primary" type="button" id="waPdf">1. Descargar el PDF</button>
@@ -499,7 +499,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <button type="button" id="waCopy">Copiar resumen completo</button>
     <button type="button" class="ghost" id="waClose">Cerrar</button>
   </div>
-  <p class="hint">WhatsApp no deja adjuntar archivos desde un enlace. En el chat, toca el clip, elige Documento y busca el PDF en Descargas.</p>
+  <p class="hint" id="waOldHint">WhatsApp no deja adjuntar archivos desde un enlace. En el chat, toca el clip, elige Documento y busca el PDF en Descargas.</p>
 </div></div>
 <div class="sheet" id="valSheet" hidden role="alertdialog" aria-modal="true" aria-labelledby="valTitle"><div class="box">
   <h3 id="valTitle">No puedes guardar todavía</h3>
@@ -568,7 +568,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <div><button type="button" class="dzbtn" id="optClr">Limpiar los campos de la orden…</button><p class="hint">Borra lo que tienes en pantalla para empezar de cero. Pide confirmación antes.</p></div>
   </section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.2</b> · 04/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.3</b> · 04/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -1455,7 +1455,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 const canShareFiles=(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]}))}catch(e){return false}})();
 async function sharePdf(r,text){if(!r)return;try{const f=new File([r.blob],r.name,{type:'application/pdf'});await navigator.share({files:[f],text});toast('Listo: revisa que se haya enviado')}catch(e){if(e&&e.name==='AbortError')return;toast('No se pudo compartir; usa «1. Descargar» y «2. Abrir chat»')}}
 async function orderPdfR(){if(!window.jspdf){toast('No se pudo cargar el generador de PDF. Revisa tu conexión.');return null}if(!guard('pdf'))return null;const d=await fillVQr(data());let blob;try{blob=buildPdf(d)}catch(e){toast('Error al crear el PDF');return null}pdfNube(d.num,blob);return{blob,name:(`${d.num} ${d.cli[0]}`.replace(/[\\/:*?"<>|]+/g,'').trim()||d.num)+'.pdf'}}
-if(canShareFiles){['wa','ing','gar','rcpt'].forEach(k=>$(k+'Share').hidden=false);
+if(canShareFiles){['wa','ing','gar','rcpt'].forEach(k=>$(k+'Share').hidden=false);['waPdf','waOpen','waNumBox','waOldHint'].forEach(id=>$(id).hidden=true);
  $('waShare').onclick=async()=>{const r=await orderPdfR();if(r)sharePdf(r,$('waMsg').value)};
  $('ingShare').onclick=async()=>sharePdf(await sendMini('ing'),ingMsg());
  $('garShare').onclick=async()=>sharePdf(await sendMini('gar'),garMsg());
