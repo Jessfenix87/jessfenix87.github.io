@@ -51,6 +51,7 @@ h1{font-size:clamp(24px,6vw,34px);line-height:1.05;margin:0;text-wrap:balance}
 .sbar{width:130px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:24px;opacity:0;animation:spFi .2s 1.5s forwards}.sbar i{display:block;height:100%;width:0;background:#2aa7b8;animation:spLd 1s 1.6s ease-in-out forwards}
 @keyframes spIn{to{opacity:1;transform:none}}@keyframes spSw{to{transform:rotate(-28deg) scaleX(1)}}@keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes spFi{to{opacity:1}}@keyframes spLd{to{width:100%}}
 @media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+.ogd summary{list-style:none;cursor:pointer}.ogd summary::-webkit-details-marker{display:none}.ogd summary h4{width:100%}.ogd summary h4::after{content:'';margin-left:auto;flex:none;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}.ogd[open] summary h4::after{transform:rotate(-135deg)}.ogmini{font-size:12.5px;font-weight:500;color:var(--mute);margin-left:2px}.ogb{display:grid;gap:12px;margin-top:12px}
 .spill{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff}.spill.bad{background:#b42318}.spill.pend{background:#f0642a}
 .dzbtn{width:100%;border:1.5px dashed var(--bad);color:var(--bad);background:transparent}.danger{background:var(--bad);border-color:var(--bad);color:#fff}.danger:disabled{opacity:.45;cursor:not-allowed}
 .optd{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--field)}.optd summary{min-height:36px;display:flex;align-items:center}
@@ -521,13 +522,13 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 <div class="cmenu sugm" id="sugm" role="listbox" hidden></div>
 <div class="sheet" id="optSheet" hidden role="dialog" aria-modal="true" aria-labelledby="optTitle"><div class="box">
   <h3 id="optTitle">Opciones</h3>
-  <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4 4 0 0 1-.5 10z"/></svg>Nube (Google)</h4>
+  <section class="og"><details class="ogd" id="nubeDet"><summary><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4 4 0 0 1-.5 10z"/></svg>Nube (Google)<span class="ogmini" id="nubeMini"></span></h4></summary><div class="ogb">
     <p class="hint" id="nubeEst" style="margin:0"></p>
     <div><label for="nubeUrl">URL del cerebro (termina en /exec)</label><input id="nubeUrl" type="url" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div><label for="nubeClave">Clave secreta</label><input id="nubeClave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="La que salió al ejecutar prepararBase"></div>
     <div class="stack-btns"><button type="button" class="primary" id="nubeProbar">Conectar y probar</button><button type="button" id="nubeSubir">Subir todo a Google (mudanza)</button><button type="button" id="nubeTraer">Traer lo de Google ahora</button><button type="button" class="ghost" id="nubeSalir" style="color:var(--bad)">Desconectar este celular</button></div>
     <p class="hint">Cada vez que tocas Guardar, la orden con sus fotos y firmas se copia a Google Drive y a la hoja. Sin internet, los cambios esperan y se envían solos al volver la señal.</p>
-  </section>
+  </div></details></section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>Apariencia</h4>
     <div><label>Logo</label><div class="logorow"><div class="logo"><img id="optLogo" alt="Logo actual"></div><div class="stack-btns"><label class="drop mini" style="margin:0">Cambiar logo<input type="file" id="optLogoIn" accept="image/*" aria-label="Elegir logo" style="position:absolute;inset:0;opacity:0"></label><button type="button" class="ghost" id="optLogoRst">Volver al logo original</button></div></div><p class="hint">Sale en la app, en los PDF y en la marca de agua de las fotos. Mejor PNG con fondo blanco o transparente.</p></div>
     <div><label for="optT">Título</label><input id="optT" maxlength="60" autocomplete="off"></div>
@@ -1391,7 +1392,7 @@ function bkNube(){if(!nube.on())return null;const pend=cola.length,ref=lastSync|
  const due=pend>0&&(h===null||h>=24)&&Date.now()>snz;return{due,t:`${pend} cambio${pend===1?'':'s'} sin subir a Google`,x:!navigator.onLine?'Estás sin internet. Tus últimos cambios solo están en este celular; se suben solos al volver la señal.':`Tus últimos cambios solo están en este celular${h?' desde hace '+(h>=48?Math.floor(h/24)+' días':h+' horas'):''}. Toca «Enviar ahora».`}}
 function pintarNube(){const p=$('syncPill'),s=$('nubeEst');let t,c;
  if(!nube.on()){t='';c=''}else if(!navigator.onLine){t='⚠️ Sin internet'+(cola.length?' · '+cola.length:'');c='bad'}else if(nubeErr){t='⚠️ '+nubeErr;c='bad'}else if(cola.length||enviando){t='⏳ Enviando '+(cola.length||'');c='pend'}else{t='☁️ Al día';c='ok'}
- p.hidden=!t;p.textContent=t;p.className='spill '+c;try{bkCheck()}catch(e){}
+ p.hidden=!t;p.textContent=t;p.className='spill '+c;{const mi=$('nubeMini');if(mi)mi.textContent=t?'· '+t.replace(/^\S+\s/,''):'· sin conectar'}try{bkCheck()}catch(e){}
  if(s)s.textContent=!nube.on()?'Sin conectar. Escribe la clave secreta y toca «Conectar y probar».':!navigator.onLine?`Sin internet: ${cola.length} cambio(s) esperando. Se envían solos al volver la señal.`:nubeErr?`⚠️ ${nubeErr}. ${cola.length} cambio(s) pendientes.`:cola.length?`⏳ Enviando ${cola.length} cambio(s)…`:`✅ Todo guardado en Google${lastSync?' · '+new Date(lastSync).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'}):''}`}
 /* qué se envía y cuándo */
 let prevNums=new Set(orders.map(o=>o.num)),kvT=null;
