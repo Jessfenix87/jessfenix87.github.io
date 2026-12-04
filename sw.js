@@ -1,6 +1,6 @@
-/* Kernel Soft · app sin internet · versión 8.0 */
-const C='ks-8.0';
-const BASE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+/* Kernel Soft · app sin internet · versión 8.2 */
+const C='ks-8.2';
+const BASE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(BASE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||/script\.google(usercontent)?\.com/.test(u.host))return;
