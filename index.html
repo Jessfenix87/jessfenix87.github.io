@@ -536,12 +536,17 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   <h3 id="optTitle">Opciones</h3>
   <section class="og"><details class="ogd" id="nubeDet"><summary><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4 4 0 0 1-.5 10z"/></svg>Nube (Google)<span class="ogmini" id="nubeMini"></span></h4></summary><div class="ogb">
     <p class="hint" id="nubeEst" style="margin:0"></p>
-    <div><label for="nubeUrl">URL del cerebro (termina en /exec)</label><p class="hint" style="margin:0 0 6px">Ya viene puesta. Solo se cambia si algún día publicamos un cerebro nuevo.</p><input id="nubeUrl" type="url" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div id="nubeCon" style="display:grid;gap:12px">
     <div><label for="nubeClave">Clave secreta</label><input id="nubeClave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="La que salió al ejecutar prepararBase"><p class="hint">La clave que guardaste al preparar el cerebro. No la compartas: es la llave de tus datos.</p></div>
-    <div class="nopt"><button type="button" class="primary" id="nubeProbar">Conectar y probar</button><p class="hint"><b>Cuándo:</b> la primera vez en cada celular, o si cambiaste la clave. Pega la clave arriba y tócalo; debe salir «Conectado». Después ya no hace falta.</p></div>
-    <div class="nopt"><button type="button" id="nubeSubir">Subir todo a Google (mudanza)</button><p class="hint"><b>Cuándo:</b> solo al pasar datos de la app vieja (después de «Importar un respaldo» en Respaldo) o si sospechas que algo no subió. Envía todas las órdenes con fotos, directorio, inventario y datos del negocio. No duplica: si algo ya está, lo reemplaza.</p></div>
+    <div class="nopt"><button type="button" class="primary" id="nubeProbar">Conectar y probar</button><p class="hint"><b>Cuándo:</b> la primera vez en cada celular, al instalar el APK o si cambiaste la clave. Esta parte solo aparece cuando el celular no está conectado. Pega la clave arriba y tócalo; debe salir «Conectado». Después ya no hace falta.</p></div>
+        </div>
+    <div id="nubeOnBox" style="display:grid;gap:12px">
     <div class="nopt"><button type="button" id="nubeTraer">Traer lo de Google ahora</button><p class="hint"><b>Cuándo:</b> casi nunca, porque la app lo hace sola cada vez que la abres. Úsalo si acabas de trabajar en otro celular o en el computador y quieres verlo ya. Trae órdenes, directorio, inventario, pagos y ajustes; las fotos llegan al abrir cada orden. No borra nada de este celular.</p></div>
     <div class="nopt"><button type="button" class="ghost" id="nubeSalir" style="color:var(--bad)">Desconectar este celular</button><p class="hint"><b>Cuándo:</b> si vas a dejar de usar este celular, lo vas a prestar o vender. Deja de enviar y recibir; tus datos siguen seguros en Google. Para volver, pega la clave y toca «Conectar y probar». Pide tocarlo dos veces.</p></div>
+    </div>
+    <details class="optd" id="nubeAdv"><summary>Avanzado</summary>
+    <div style="margin-top:8px"><label for="nubeUrl">URL del cerebro (termina en /exec)</label><p class="hint" style="margin:0 0 6px">Ya viene puesta. Solo se cambia si algún día publicamos un cerebro nuevo.</p><input id="nubeUrl" type="url" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    </details>
     <p class="hint">Cada vez que tocas Guardar, la orden con sus fotos y firmas se copia a Google Drive y a la hoja. Sin internet, los cambios esperan y se envían solos al volver la señal.</p>
   </div></details></section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>Apariencia</h4>
@@ -600,7 +605,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <div><button type="button" class="dzbtn" id="optClr">Limpiar los campos de la orden…</button><p class="hint">Borra lo que tienes en pantalla para empezar de cero. Pide confirmación antes.</p></div>
   </section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.5</b> · 04/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.6</b> · 04/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -1429,7 +1434,7 @@ window.addEventListener('online',()=>{enviarCola()});window.addEventListener('of
 /* v8.1 · con la nube conectada, la franja solo avisa si hay cambios que no han llegado a Google */
 function bkNube(){if(!nube.on())return null;const pend=cola.length,ref=lastSync||+(store.get('ks-nube-desde')||0),h=ref?Math.floor((Date.now()-ref)/36e5):null,snz=store.get('ks-bksnooze')||0;
  const due=pend>0&&(h===null||h>=24)&&Date.now()>snz;return{due,t:`${pend} cambio${pend===1?'':'s'} sin subir a Google`,x:!navigator.onLine?'Estás sin internet. Tus últimos cambios solo están en este celular; se suben solos al volver la señal.':`Tus últimos cambios solo están en este celular${h?' desde hace '+(h>=48?Math.floor(h/24)+' días':h+' horas'):''}. Toca «Enviar ahora».`}}
-function pintarNube(){const p=$('syncPill'),s=$('nubeEst');let t,c;
+function pintarNube(){const p=$('syncPill'),s=$('nubeEst');let t,c;{const on=nube.on(),a=$('nubeCon'),b=$('nubeOnBox');if(a)a.hidden=on;if(b)b.hidden=!on}
  if(!nube.on()){t='';c=''}else if(!navigator.onLine){t='⚠️ Sin internet'+(cola.length?' · '+cola.length:'');c='bad'}else if(nubeErr){t='⚠️ '+nubeErr;c='bad'}else if(cola.length||enviando){t='⏳ Enviando '+(cola.length||'');c='pend'}else{t='☁️ Al día';c='ok'}
  p.hidden=!t;p.textContent=t;p.className='spill '+c;{const mi=$('nubeMini');if(mi)mi.textContent=t?'· '+t.replace(/^\S+\s/,''):'· sin conectar'}try{bkCheck()}catch(e){}
  if(s)s.textContent=!nube.on()?'Sin conectar. Escribe la clave secreta y toca «Conectar y probar».':!navigator.onLine?`Sin internet: ${cola.length} cambio(s) esperando. Se envían solos al volver la señal.`:nubeErr?`⚠️ ${nubeErr}. ${cola.length} cambio(s) pendientes.`:cola.length?`⏳ Enviando ${cola.length} cambio(s)…`:`✅ Todo guardado en Google${lastSync?' · '+new Date(lastSync).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'}):''}`}
@@ -1483,7 +1488,7 @@ async function subirTodo(){if(!nube.on()){toast('Primero conecta la nube');retur
 $('nubeUrl').value=nube.url();$('nubeClave').value=nube.clave();
 $('nubeProbar').onclick=async()=>{const u=$('nubeUrl').value.trim(),k=$('nubeClave').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)){toast('La URL debe terminar en /exec');return}if(!k){toast('Escribe la clave secreta');return}
  store.set('ks-nube-url',u);store.set('ks-nube-clave',k);if(!store.get('ks-nube-desde'))store.set('ks-nube-desde',Date.now());$('nubeEst').textContent='Probando…';try{await api('ping');nubeErr='';toast('✅ Conectado con Google');pintarNube();await traerNube(true)}catch(e){nubeErr=e.srv?e.message:'No responde: revisa la URL y el internet';pintarNube();toast(nubeErr)}};
-$('nubeSubir').onclick=()=>subirTodo();$('nubeTraer').onclick=()=>traerNube(true);
+$('nubeTraer').onclick=()=>traerNube(true);
 $('nubeSalir').onclick=()=>{const b=$('nubeSalir');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='¿Desconectar este celular?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Desconectar este celular'},3500);return}localStorage.removeItem('ks-nube-clave');cola=[];store.set('ks-cola',cola);$('nubeClave').value='';pintarNube();toast('Celular desconectado de la nube (tus datos siguen en Google)')};
 pintarNube();setTimeout(()=>traerNube(false),1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&nube.on())enviarCola()});
 /* PWA: funciona sin internet una vez abierta */
