@@ -322,7 +322,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <h2>Recibo de ingreso</h2>
     <p class="hint" style="margin:0">Envíalo apenas recibas el equipo: es la constancia que pide el art. 18 de la Ley 1480 (fecha, datos del cliente y del equipo, servicio, valor, abono, fecha estimada y garantía), con el estado físico y las fotos de recibido.</p>
     <div class="steps" style="margin-top:10px"><button type="button" class="wa shbtn" id="ingShare" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Enviar PDF y mensaje (WhatsApp…)</button><button type="button" id="ingDl" class="primary"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M12 10v7m-3-3 3 3 3-3"/></svg>1. Descargar recibo de ingreso</button><a class="btn wa" id="ingWa" href="#" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg>2. Abrir chat de WhatsApp</a></div>
-    <p class="hint">En el chat: clip 📎 → Documento → elige el recibo en Descargas.</p>
+    <p class="hint" id="ingHint">En el chat: clip 📎 → Documento → elige el recibo en Descargas.</p>
   </section>
 
   <section class="card">
@@ -623,7 +623,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <div><button type="button" class="dzbtn" id="optClr">Limpiar los campos de la orden…</button><p class="hint">Borra lo que tienes en pantalla para empezar de cero. Pide confirmación antes.</p></div>
   </section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.7</b> · 05/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.8</b> · 05/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -1518,7 +1518,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 const canShareFiles=(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]}))}catch(e){return false}})();
 async function sharePdf(r,text){if(!r)return;try{const f=new File([r.blob],r.name,{type:'application/pdf'});await navigator.share({files:[f],text});toast('Listo: revisa que se haya enviado')}catch(e){if(e&&e.name==='AbortError')return;toast('No se pudo compartir; usa «1. Descargar» y «2. Abrir chat»')}}
 async function orderPdfR(){if(!window.jspdf){toast('No se pudo cargar el generador de PDF. Revisa tu conexión.');return null}if(!guard('pdf'))return null;const d=await fillVQr(data());let blob;try{blob=buildPdf(d)}catch(e){toast('Error al crear el PDF');return null}pdfNube(d.num,blob);return{blob,name:(`${d.num} ${d.cli[0]}`.replace(/[\\/:*?"<>|]+/g,'').trim()||d.num)+'.pdf'}}
-if(canShareFiles){['ing','gar'].forEach(k=>$(k+'Share').hidden=false);
+if(canShareFiles){['ing','gar'].forEach(k=>$(k+'Share').hidden=false);['ingDl','ingWa','ingHint'].forEach(id=>$(id).hidden=true);
  $('waShare').onclick=async()=>{const r=await orderPdfR();if(r)sharePdf(r,$('waMsg').value)};
  $('ingShare').onclick=async()=>sharePdf(await sendMini('ing'),ingMsg());
  $('garShare').onclick=async()=>sharePdf(await sendMini('gar'),garMsg());
@@ -1631,7 +1631,7 @@ setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange'
   if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
   if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
   if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
-  if(/^Acerca/.test(t))return['Versión 8.7 · Jeisson Andrés V. S.',''];
+  if(/^Acerca/.test(t))return['Versión 8.8 · Jeisson Andrés V. S.',''];
  }catch(e){}return['','']};
  window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
  window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
