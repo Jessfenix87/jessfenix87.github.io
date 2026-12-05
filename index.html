@@ -208,6 +208,24 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 .note{font-size:13px;color:var(--mute);text-align:center;margin:4px 0 0}
 @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.logo img{width:78px}.qr{grid-template-columns:110px minmax(0,1fr)}.qrimg{width:110px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.ohd{display:flex;align-items:center;gap:6px}.ohd h3{flex:1}#optBack{min-height:40px;width:40px;padding:0;border:0;background:transparent;color:var(--navy2)}#optBack .ic{margin:0;width:24px;height:24px}
+.olist{display:grid;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.orow{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left;font-weight:500;justify-content:flex-start}.orow:last-child{border-bottom:0}.orow:active{background:var(--field)}
+.orow .oic{width:38px;height:38px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:light-dark(#e8eefb,#1c2a48);color:var(--navy2)}.orow .oic .ic{margin:0;width:21px;height:21px}
+.orow .otx{flex:1;display:grid;line-height:1.25}.orow .otx b{font-size:15.5px;font-weight:600;color:var(--ink)}.orow .otx small{font-size:13px;color:var(--mute);font-weight:500;margin-top:2px}.orow .otx small.ok{color:var(--ok)}.orow .otx small.bad{color:var(--bad)}.orow .otx small.pend{color:var(--or)}
+.orow .chev{width:9px;height:9px;border-right:2px solid var(--mute);border-top:2px solid var(--mute);transform:rotate(45deg);margin-right:6px;flex:none}
+.orow.dz .oic{background:var(--badbg);color:var(--bad)}.orow.dz .otx b{color:var(--bad)}
+.opg>h4,.opg .ogd>summary{display:none}.opg .ogd .ogb{margin-top:0}
+@keyframes oIn{from{transform:translateX(42px);opacity:0}to{transform:none;opacity:1}}@keyframes oBack{from{transform:translateX(-42px);opacity:0}to{transform:none;opacity:1}}
+@keyframes shUp{from{transform:translateY(60px);opacity:.3}to{transform:none;opacity:1}}@keyframes shFade{from{background:rgba(8,14,28,0)}}@keyframes shDown{to{transform:translateY(80px);opacity:0}}@keyframes shOut{to{background:rgba(8,14,28,0)}}
+.slin{animation:oIn .3s cubic-bezier(.2,.8,.2,1)}.slback{animation:oBack .3s cubic-bezier(.2,.8,.2,1)}
+.sheet:not([hidden]){animation:shFade .25s ease-out}.sheet:not([hidden])>.box{animation:shUp .32s cubic-bezier(.2,.8,.2,1)}
+.sheet.closing{animation:shOut .2s ease-in forwards}.sheet.closing>.box{animation:shDown .2s ease-in forwards}
+.tabs .in{position:relative}.tabs button{position:relative;z-index:1;transition:color .25s}.tabs.anim button[aria-selected=true]{background:transparent}
+.tind{position:absolute;top:4px;bottom:4px;left:4px;width:0;border-radius:10px;background:#fff;z-index:0;transition:left .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes pR{from{transform:translateX(34px);opacity:0}to{transform:none;opacity:1}}@keyframes pL{from{transform:translateX(-34px);opacity:0}to{transform:none;opacity:1}}
+.pane.inR{animation:pR .3s cubic-bezier(.2,.8,.2,1)}.pane.inL{animation:pL .3s cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){.slin,.slback,.pane.inR,.pane.inL,.sheet:not([hidden]),.sheet:not([hidden])>.box,.sheet.closing,.sheet.closing>.box{animation:none!important}.tind{transition:none}}
 </style>
 </head>
 <body>
@@ -533,7 +551,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 <div class="cmenu" id="cmenu" role="listbox" hidden></div>
 <div class="cmenu sugm" id="sugm" role="listbox" hidden></div>
 <div class="sheet" id="optSheet" hidden role="dialog" aria-modal="true" aria-labelledby="optTitle"><div class="box">
-  <h3 id="optTitle">Opciones</h3>
+  <div class="ohd"><button type="button" id="optBack" aria-label="Volver" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="optTitle">Opciones</h3></div>
   <section class="og"><details class="ogd" id="nubeDet"><summary><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4 4 0 0 1-.5 10z"/></svg>Nube (Google)<span class="ogmini" id="nubeMini"></span></h4></summary><div class="ogb">
     <p class="hint" id="nubeEst" style="margin:0"></p>
     <div id="nubeCon" style="display:grid;gap:12px">
@@ -605,7 +623,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <div><button type="button" class="dzbtn" id="optClr">Limpiar los campos de la orden…</button><p class="hint">Borra lo que tienes en pantalla para empezar de cero. Pide confirmación antes.</p></div>
   </section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.6</b> · 04/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.7</b> · 05/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -938,10 +956,10 @@ function initSig(id){const cv=$(id),ctx=cv.getContext('2d');let drawing=false,di
  const ro=new ResizeObserver(size);ro.observe(cv);
  sigs[id]={clear(){ctx.clearRect(0,0,cv.width,cv.height);dirty=false;pending=null;snap=null;img=null},set(s){ctx.clearRect(0,0,cv.width,cv.height);pending=s&&s.src?s:null;img=pending;snap=pending;dirty=!!pending;paint()},get(){if(img)return img;if(pending)return pending;if(!dirty)return null;const r=cv.getBoundingClientRect();if(!r.width)return snap;return{src:cv.toDataURL('image/png'),w:r.width,h:r.height}}}}
 initSig('sigT');initSig('sigC');
-document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{sigs[b.dataset.clear].clear();saveMedia();if(b.dataset.clear==='sigT'&&$('sigKeep').checked){$('sigKeep').checked=false;try{localStorage.removeItem('ks-sigT')}catch(e){}toast('Firma guardada quitada')}});
+document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{sigs[b.dataset.clear].clear();saveMedia();if(b.dataset.clear==='sigT'&&$('sigKeep').checked){$('sigKeep').checked=false;try{(localStorage.removeItem('ks-sigT'),sigGone())}catch(e){}toast('Firma guardada quitada')}});
 function keepSig(){if(!$('sigKeep').checked)return;const g=sigs.sigT.get();if(g&&store.set('ks-sigT',g))return;if(g)toast('No se pudo guardar la firma')}
 $('sigKeep').checked=!!store.get('ks-sigT');
-$('sigKeep').addEventListener('change',()=>{if($('sigKeep').checked){if(!sigs.sigT.get()){$('sigKeep').checked=false;toast('Primero dibuja o sube tu firma');return}keepSig();toast('Tu firma saldrá en todas las órdenes')}else{try{localStorage.removeItem('ks-sigT')}catch(e){}toast('Ya no se usará la firma guardada')}});
+$('sigKeep').addEventListener('change',()=>{if($('sigKeep').checked){if(!sigs.sigT.get()){$('sigKeep').checked=false;toast('Primero dibuja o sube tu firma');return}keepSig();toast('Tu firma saldrá en todas las órdenes')}else{try{(localStorage.removeItem('ks-sigT'),sigGone())}catch(e){}toast('Ya no se usará la firma guardada')}});
 $('sigUp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const s=await loadImg(f);const k=Math.min(1,900/s.w,400/s.h),W=Math.max(1,Math.round(s.w*k)),H=Math.max(1,Math.round(s.h*k));const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(s.img,0,0,W,H);s.done();
   const d=x.getImageData(0,0,W,H),p=d.data;let x0=W,y0=H,x1=-1,y1=-1;
@@ -1330,8 +1348,8 @@ $('iSave').onclick=()=>{const nombre=$('iNom').value.trim();if(!nombre){toast('E
 const LOGO0=$('logoImg').src,T0=$('hTitle').textContent,S0=$('hSub').textContent;
 function applyTheme(){const t=store.get('ks-theme')||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;document.querySelectorAll('#optTheme [data-th]').forEach(b=>b.setAttribute('aria-selected',b.dataset.th===t))}
 function applyOpts(){const lg=store.get('ks-logo');logoSrc=lg&&lg.src||LOGO0;logoR=lg&&lg.w?lg.w/lg.h:34/22.9;$('logoImg').src=logoSrc;$('optLogo').src=logoSrc;$('hTitle').textContent=store.get('ks-title')||T0;$('hSub').textContent=store.get('ks-sub')||S0;applyTheme()}
-$('optBtn').onclick=()=>{renderTecs();bkLastTxt();$('optBkF').value=String(+store.get('ks-bkfreq')||7);$('optT').value=store.get('ks-title')||'';$('optT').placeholder=T0;$('optS').value=store.get('ks-sub')||'';$('optS').placeholder=S0;$('optTec').value=store.get('ks-tec')||'';$('optLogo').src=logoSrc;applyTheme();$('optSheet').hidden=false};
-const optClose=()=>{$('optSheet').hidden=true};$('optClose').onclick=optClose;$('optSheet').addEventListener('click',e=>{if(e.target===$('optSheet'))optClose()});
+$('optBtn').onclick=()=>{$('optSheet').classList.remove('closing');renderTecs();bkLastTxt();$('optBkF').value=String(+store.get('ks-bkfreq')||7);$('optT').value=store.get('ks-title')||'';$('optT').placeholder=T0;$('optS').value=store.get('ks-sub')||'';$('optS').placeholder=S0;$('optTec').value=store.get('ks-tec')||'';$('optLogo').src=logoSrc;applyTheme();$('optSheet').hidden=false};
+const optClose=()=>{const s=$('optSheet');if(s.hidden||s.classList.contains('closing'))return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.hidden=true;return}s.classList.add('closing');setTimeout(()=>{if(s.classList.contains('closing')){s.hidden=true;s.classList.remove('closing')}},190)};$('optClose').onclick=optClose;$('optSheet').addEventListener('click',e=>{if(e.target===$('optSheet'))optClose()});
 $('optT').addEventListener('input',()=>{const v=$('optT').value.trim();v?store.set('ks-title',v):localStorage.removeItem('ks-title');applyOpts()});
 $('optS').addEventListener('input',()=>{const v=$('optS').value.trim();v?store.set('ks-sub',v):localStorage.removeItem('ks-sub');applyOpts()});
 
@@ -1597,6 +1615,50 @@ function ntCheck(force){if(!window.Notification||Notification.permission!=='gran
  if(c.sync&&nube.on()&&cola.length&&(!lastSync||Date.now()-lastSync>864e5)&&once('sync'))ntShow(`${cola.length} cambio${cola.length===1?'':'s'} sin subir a Google`,'Abre la app con internet para que se envíen.','nube')}
 setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>ntCheck(false),1500)});
 {const _ob=$('optBtn').onclick;$('optBtn').onclick=()=>{_ob();secPaint();ntPaint()}}
+
+/* v8.7 · Opciones tipo «Ajustes»: lista con resumen y cada sección en su pantalla */
+{const box=$('optSheet').querySelector('.box'),secs=[...box.querySelectorAll(':scope > section.og')],list=document.createElement('div');list.className='olist';list.id='optList';$('optTitle').closest('.ohd').after(list);
+ const titleOf=s=>{const h=s.querySelector('h4');const c=h.cloneNode(true);c.querySelectorAll('svg,.ogmini').forEach(x=>x.remove());return c.textContent.trim()};
+ const rows=secs.map(s=>{s.classList.add('opg');s.hidden=true;const t=titleOf(s),b=document.createElement('button');b.type='button';b.className='orow'+(s.classList.contains('dz')?' dz':'');const ic=s.querySelector('h4 svg');
+  b.innerHTML=`<span class="oic">${ic?ic.outerHTML:''}</span><span class="otx"><b>${esc(t)}</b><small></small></span><span class="chev" aria-hidden="true"></span>`;b.onclick=()=>optGo(s,t);list.append(b);return{s,t,b}});
+ let cur=null;
+ const sum=t=>{try{
+  if(/^Nube/.test(t)){if(!nube.on())return['Sin conectar','pend'];if(!navigator.onLine)return['Sin internet'+(cola.length?' · '+cola.length+' por subir':''),'bad'];if(nubeErr)return['⚠️ '+nubeErr,'bad'];if(cola.length)return[cola.length+' cambio(s) por subir','pend'];return['Al día'+(lastSync?' · '+new Date(lastSync).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}):''),'ok']}
+  if(/^Seguridad/.test(t)){const s=sec();return s.hash?['PIN activo'+(s.cred?' · huella':''),'ok']:['Sin bloqueo','']}
+  if(/^Notificaciones/.test(t)){const p=window.Notification?Notification.permission:'na';return p==='granted'?['Activadas','ok']:p==='denied'?['Bloqueadas en el teléfono','bad']:['Desactivadas','']}
+  if(/^Apariencia/.test(t))return['Tema '+({auto:'automático',light:'día',dark:'oscuro'}[store.get('ks-theme')||'auto'])+(store.get('ks-logo')?' · logo propio':''),''];
+  if(/^Técnicos/.test(t)){const n=tecList().length;return[(store.get('ks-tec')||'Jeisson Andrés Velarde Saavedra').split(' ').slice(0,2).join(' ')+(n?` · ${n} adicional${n===1?'':'es'}`:''),'']}
+  if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
+  if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
+  if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
+  if(/^Acerca/.test(t))return['Versión 8.7 · Jeisson Andrés V. S.',''];
+ }catch(e){}return['','']};
+ window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
+ window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
+ window.optHome=anim=>{cur=null;rows.forEach(r=>r.s.hidden=true);list.hidden=false;$('optTitle').textContent='Opciones';$('optBack').hidden=true;optSums();list.classList.remove('slin','slback');if(anim){void list.offsetWidth;list.classList.add('slback')}box.scrollTop=0};
+ $('optBack').onclick=()=>optHome(true);
+ {const _ob=$('optBtn').onclick;$('optBtn').onclick=()=>{_ob();optHome(false)}}
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('optSheet').hidden&&cur){e.stopImmediatePropagation();optHome(true)}},true);
+ {const _p=pintarNube;pintarNube=function(){_p();if(!$('optSheet').hidden&&!cur)optSums()}}
+ optHome(false)}
+/* v8.7 · animación al cambiar de pestaña */
+{const ORD=['orden','cobro','remoto','registro','partes'],tin=document.createElement('span'),bar=document.querySelector('.tabs .in');tin.className='tind';bar.prepend(tin);document.querySelector('.tabs').classList.add('anim');
+ const place=()=>{const b=bar.querySelector('[aria-selected=true]');if(!b)return;tin.style.left=b.offsetLeft+'px';tin.style.width=b.offsetWidth+'px'};
+ let prev=null;const _st=showTab;showTab=function(t){const from=prev;_st(t);prev=t;place();if(from&&from!==t){const p=$('pane-'+t);p.classList.remove('inR','inL');void p.offsetWidth;p.classList.add(ORD.indexOf(t)>ORD.indexOf(from)?'inR':'inL')}};
+ window.addEventListener('resize',place);requestAnimationFrame(place);setTimeout(place,400)}
+/* v8.7 · antes de borrar por «¿Olvidaste el PIN?», subir lo pendiente a Google */
+{const b=$('lkForgot'),_f=b.onclick;let ok=false;b.onclick=async()=>{if(ok||!b.dataset.arm){_f();return}
+ if(nube.on()&&cola.length){b.disabled=true;$('lkMsg').textContent=`Subiendo ${cola.length} cambio(s) a Google antes de borrar…`;try{await enviarCola()}catch(e){}b.disabled=false;
+  if(cola.length){ok=true;b.dataset.arm=1;b.textContent='Borrar de todas formas';$('lkMsg').textContent=`⚠️ No se pudieron subir ${cola.length} cambio(s) (¿sin internet?). Si borras ahora se pierden. Conéctate y vuelve a intentar, o toca «Borrar de todas formas».`;setTimeout(()=>{ok=false;delete b.dataset.arm;b.textContent='¿Olvidaste el PIN?'},15000);return}
+  $('lkMsg').textContent='✅ Todo quedó en Google. Borrando…'}
+ _f()}}
+/* v8.7 · la firma guardada del técnico también vive en Google */
+function sigMeta(){const g=store.get('ks-sigT');return g&&g.src?JSON.stringify({w:g.w,h:g.h,up:!!g.up}):''}
+{const _kv=cfgKV;cfgKV=function(){return Object.assign(_kv(),{firma:sigMeta()})}}
+{const _s2=store.set;store.set=(k,v)=>{const r=_s2(k,v);if(k==='ks-sigT'&&!pulling&&nube.on()&&v&&v.src){encolar({key:'firma',a:'guardarRecurso',d:{nombre:'firma-tecnico.png',b64:v.src,tipo:'image/png'}});encolar({key:'cfg',a:'guardarConfig',d:{kv:cfgKV()}})}return r}}
+function sigGone(){if(nube.on())encolar({key:'cfg',a:'guardarConfig',d:{kv:cfgKV()}})}
+let todoCfg=null;{const _api=api;api=async(a,d)=>{const r=await _api(a,d);if(a==='todo')todoCfg=(r&&r.config)||{};return r}}
+{const _tn=traerNube;traerNube=async function(m){todoCfg=null;await _tn(m);try{if(!nube.on()||store.get('ks-sigT')||!todoCfg||!todoCfg.firma)return;const meta=JSON.parse(todoCfg.firma),u=await api('leerRecurso',{nombre:'firma-tecnico.png'});if(!u)return;const g=Object.assign({src:u},meta);pulling=true;store.set('ks-sigT',g);pulling=false;$('sigKeep').checked=true;if(!sigs.sigT.get())sigs.sigT.set(g);if(m)toast('Tu firma guardada volvió de Google')}catch(e){pulling=false}}}
 
 load();{const nums=new Set(orders.map(o=>o.num));let ch=0;dirList.forEach(r=>{if(r.orden&&!nums.has(r.orden)&&r.orden!==$('num').value){Object.assign(r,{orden:'',servicio:'',entrega:'',vence:''});ch++}});if(ch)store.set('ks-remotos',dirList)}lastC=$('cNombre').value;if(!$('rNombre').value)$('rNombre').value=lastC;renderPhotos();renderDir();renderReg();showEdit();bkCheck();
 applyOpts();{const t=localTel($('cTel').value);if(t!==$('cTel').value){$('cTel').value=t;saveDraft()}}addIcons();
