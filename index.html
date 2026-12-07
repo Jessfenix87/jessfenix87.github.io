@@ -226,6 +226,10 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 @keyframes pR{from{transform:translateX(34px);opacity:0}to{transform:none;opacity:1}}@keyframes pL{from{transform:translateX(-34px);opacity:0}to{transform:none;opacity:1}}
 .pane.inR{animation:pR .3s cubic-bezier(.2,.8,.2,1)}.pane.inL{animation:pL .3s cubic-bezier(.2,.8,.2,1)}
 @media(prefers-reduced-motion:reduce){.slin,.slback,.pane.inR,.pane.inL,.sheet:not([hidden]),.sheet:not([hidden])>.box,.sheet.closing,.sheet.closing>.box{animation:none!important}.tind{transition:none}}
+.picon{display:block}.picon svg{display:block;width:100%;height:100%}
+.item.part.hasic{grid-template-columns:56px minmax(0,1fr);column-gap:12px}.item.part.hasic>*{grid-column:2}.item.part.hasic>.picon{grid-column:1;grid-row:1/span 3;width:56px;height:56px;align-self:start}.item.part.hasic>.acts{grid-column:1/-1}
+.inamer{display:flex;gap:10px;align-items:center}.inamer .picon{width:46px;height:46px;flex:none}.inamer input{flex:1}
+.bld{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--field)}.bld .bh{margin:0;font-size:12.5px;color:var(--mute)}.bld .bl{font-size:12.5px;font-weight:600;color:var(--mute);margin:0 0 5px}.bld .cs{display:flex;flex-wrap:wrap;gap:6px}.bld .cs button{min-height:34px;padding:4px 12px;font-size:13px;border-radius:999px;font-weight:500}.bld .cs button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 </style>
 </head>
 <body>
@@ -495,9 +499,10 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   <section class="card" id="iForm">
     <h2 id="iFormT">Agregar componente</h2>
     <div class="grid">
-      <div class="full"><label for="iNom">Componente *</label><input id="iNom" autocomplete="off" placeholder="Ej. Memoria RAM 8 GB DDR4"></div>
+      <div class="full"><label for="iNom">Componente *</label><div class="inamer"><span class="picon" id="iIco"></span><input id="iNom" autocomplete="off" placeholder="Ej. Memoria RAM 8 GB DDR4"></div></div>
       <div><label for="iCat">Categoría</label><select id="iCat" autocomplete="off"><option>Memoria RAM</option><option>Disco SSD</option><option>Disco HDD</option><option>Pantalla</option><option>Batería</option><option>Cargador</option><option>Teclado</option><option>Board / tarjeta madre</option><option>Procesador</option><option>Fuente de poder</option><option>Ventilador / disipador</option><option>Cable / adaptador</option><option>Periférico</option><option>Repuesto de celular</option><option>Herramienta / insumo</option><option>Otro</option></select></div>
       <div><label for="iEst">Estado</label><select id="iEst" autocomplete="off"><option>Nuevo</option><option>Usado</option><option>Reparado</option><option>Para repuesto</option></select></div>
+      <div class="full bld" id="iBuild" hidden></div>
       <div><label for="iMarca">Marca</label><input id="iMarca" autocomplete="off" placeholder="Ej. Kingston"></div>
       <div><label for="iMod">Modelo / especificación</label><input id="iMod" autocomplete="off" placeholder="Ej. 3200 MHz SODIMM"></div>
       <div><label for="iCant">Cantidad</label><input id="iCant" type="number" inputmode="numeric" min="0" step="1" value="1"></div>
@@ -605,7 +610,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <div id="secPinBox" hidden class="ogb" style="margin:0"><div class="grid"><div><label for="secPin1">PIN nuevo (4 a 6 números)</label><input id="secPin1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div><div><label for="secPin2">Repítelo</label><input id="secPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div></div><div class="row" style="margin:0"><button type="button" class="primary" id="secPinSave">Guardar PIN</button><button type="button" class="ghost" id="secPinCancel">Cancelar</button></div></div>
     <div id="secMore" hidden class="ogb" style="margin:0">
       <label class="chk"><input type="checkbox" id="secBio"> Desbloquear con huella o rostro</label><p class="hint" id="secBioHint" style="margin-top:-6px"></p>
-      <div><label for="secAfter">Volver a pedir el PIN</label><select id="secAfter" autocomplete="off"><option value="0">Cada vez que vuelvas a la app</option><option value="60">Después de 1 minuto fuera</option><option value="300">Después de 5 minutos fuera</option><option value="1800">Después de 30 minutos fuera</option></select></div>
+      <div><label for="secAfter">Volver a pedir el PIN</label><select id="secAfter" autocomplete="off"><option value="0">Cada vez que vuelvas a la app</option><option value="60">Después de 1 minuto fuera</option><option value="300">Después de 5 minutos fuera</option><option value="1800">Después de 30 minutos fuera</option></select><p class="hint">Cuenta el tiempo desde que sales de la app (otra app, pantalla de inicio o pantalla apagada). No cuenta como salir si la app misma abrió la cámara, la galería, WhatsApp, el menú de compartir, una llamada o un SMS (hasta 10 minutos). Al abrir la app desde cero siempre pide el PIN.</p></div>
       <button type="button" id="secChange">Cambiar PIN</button>
     </div>
     <p class="hint">Protege tus clientes y cobros si alguien toma tu celular. El PIN queda cifrado solo en este celular. Si lo olvidas, puedes borrar los datos de este celular y traerlos otra vez de Google.</p>
@@ -623,7 +628,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <div><button type="button" class="dzbtn" id="optClr">Limpiar los campos de la orden…</button><p class="hint">Borra lo que tienes en pantalla para empezar de cero. Pide confirmación antes.</p></div>
   </section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.8</b> · 05/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.9</b> · 06/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -1308,7 +1313,7 @@ attachSug('regQ',q=>[ranked(clients(),q,c=>c.n).filter(c=>c.n&&norm(c.n)!==norm(
 /* marcas, modelos y sistema operativo */
 function brandList(){const s=new Map();BRANDS.forEach(b=>s.set(norm(b),b));orders.forEach(o=>{const b=(o.raw||{}).eMarca;if(b&&!/^No /.test(b)&&!s.has(norm(b)))s.set(norm(b),b.trim())});parts.forEach(p=>{if(p.marca&&!s.has(norm(p.marca)))s.set(norm(p.marca),p.marca)});return[...s.values()]}
 const brandSug=id=>q=>[ranked(brandList(),q).filter(b=>norm(b)!==norm(q)).map(b=>({t:b,f:()=>setIn(id,b)})),'Marcas'];
-attachSug('eMarca',brandSug('eMarca'));attachSug('iMarca',brandSug('iMarca'));
+attachSug('eMarca',brandSug('eMarca'));attachSug('iMarca',q=>{const c=PC[$('iCat').value]||{m:[]};return[ranked(uniq(c.m.concat(parts.filter(p=>p.cat===$('iCat').value).map(p=>p.marca),brandList())),q).filter(b=>norm(b)!==norm(q)).map(b=>({t:b,f:()=>{setIn('iMarca',b)}})),'Marcas']});
 attachSug('eModelo',q=>{const mk=norm($('eMarca').value),s=new Map();orders.forEach(o=>{const r=o.raw||{};if(r.eModelo&&!/^No /.test(r.eModelo)&&(!mk||norm(r.eMarca)===mk))s.set(norm(r.eModelo),r.eModelo.trim())});return[ranked([...s.values()],q).filter(m=>norm(m)!==norm(q)).map(m=>({t:m,f:()=>setIn('eModelo',m)})),'Modelos que ya atendiste']});
 attachSug('eSO',q=>[ranked(COMBO.eSO,q).filter(o=>norm(o)!==norm(q)).map(o=>({t:o,f:()=>setIn('eSO',o)})),'Sistemas operativos']);
 /* v75 · íconos de cada sección */
@@ -1330,6 +1335,7 @@ function renderParts(){const q=$('iQ').value.trim(),box=$('iList');box.innerHTML
   <div><b>${esc(p.cat)}</b>${p.marca?' · '+esc(p.marca):''}${p.modelo?' · '+esc(p.modelo):''}</div>
   <div class="meta">${esc(p.estado)}${p.mio?' · no está a la venta':p.estado==='Para repuesto'?' · sin cobro por defecto':p.precio?' · '+esc(cop(p.precio))+' c/u':''}${p.ubic?' · '+esc(p.ubic):''}${p.notas?'<br>'+esc(p.notas):''}${ords.length?'<br>Usado en: '+esc(ords.join(', ')):''}<br>Actualizado ${esc(fmtD(p.saved))}</div>
   <div class="acts"><span class="qty"><button type="button" data-a="dec" aria-label="Restar uno">−</button><b>${c}</b><button type="button" data-a="inc" aria-label="Sumar uno">+</button></span><button type="button" data-a="edit">Editar</button><button type="button" data-a="del" class="ghost">Quitar</button></div>`;
+  el.classList.add('hasic');el.insertAdjacentHTML('afterbegin','<span class="picon">'+partIconOf(p)+'</span>');
   const chg=n=>{p.cant=Math.max(0,c+n);p.saved=iso(today());saveParts();renderParts();if(!p.cant)toast(`${p.nombre}: agotado`)};
   el.querySelector('[data-a=dec]').onclick=()=>chg(-1);el.querySelector('[data-a=inc]').onclick=()=>chg(1);el.querySelector('[data-a=edit]').onclick=()=>iOpen(p);
   const del=el.querySelector('[data-a=del]');del.onclick=()=>{if(del.dataset.arm){parts=parts.filter(x=>x!==p);saveParts();if(iEdit===p.id)iClear();renderParts();toast('Componente quitado')}else{del.dataset.arm=1;del.textContent='¿Seguro?';setTimeout(()=>{delete del.dataset.arm;del.textContent='Quitar'},3000)}};
@@ -1385,9 +1391,10 @@ const SPECS=['DDR4 2666 MHz SODIMM','DDR4 3200 MHz SODIMM','DDR3L 1600 MHz SODIM
 const UBIC=['Cajón 1','Cajón 2','Cajón 3','Caja de repuestos','Estante','Vitrina','Maletín de herramientas'];
 const uniq=a=>{const m=new Map();a.forEach(x=>{x=(x||'').trim();if(x&&!m.has(norm(x)))m.set(norm(x),x)});return[...m.values()]};
 attachSug('iNom',q=>{const own=ranked(parts,q,p=>[p.nombre,p.marca,p.modelo].join(' ')).filter(p=>p.id!==iEdit).slice(0,3).map(p=>({t:p.nombre,s:`Ya está en el cajón · ${p.cant} und. · toca para editarlo`,f:()=>iOpen(p)}));
- const have=new Set(parts.map(p=>norm(p.nombre)));const cat=ranked(PCAT,q,c=>c[0]+' '+c[1]).filter(c=>!have.has(norm(c[0]))&&norm(c[0])!==norm(q)).map(c=>({t:c[0],s:'Sugerencia · '+c[1],f:()=>{$('iNom').value=c[0];$('iCat').value=c[1]}}));
+ const cc=$('iCat').value,have=new Set(parts.map(p=>norm(p.nombre))),seen=new Set(),pool=[...PCAT2.filter(x=>x[1]===cc),...PCAT2.filter(x=>x[1]!==cc),...PCAT.map(x=>[x[0],x[1],''])].filter(x=>{const k=norm(x[0]);if(seen.has(k))return false;seen.add(k);return true});
+ const cat=ranked(pool,q,c=>c[0]+' '+c[1]).filter(c=>!have.has(norm(c[0]))&&norm(c[0])!==norm(q)).map(c=>({t:c[0],s:(c[2]?c[2]+' · ':'')+c[1],f:()=>{$('iCat').value=c[1];$('iNom').value=c[0];$('iNom').dataset.auto=c[0];pcParse(c[1],c[0]);pcRender()}}));
  return[own.concat(cat),'Sugerencias']});
-attachSug('iMod',q=>[ranked(uniq(parts.map(p=>p.modelo).concat(SPECS)),q).filter(x=>norm(x)!==norm(q)).map(x=>({t:x,f:()=>{$('iMod').value=x}})),'Modelo / especificación']);
+attachSug('iMod',q=>{const c=PC[$('iCat').value]||{g:[]};const specs=c.g.flatMap(g=>g[1].map(o=>pcOpt(o).v));return[ranked(uniq(parts.filter(p=>p.cat===$('iCat').value).map(p=>p.modelo).concat(specs,parts.map(p=>p.modelo),SPECS)),q).filter(x=>norm(x)!==norm(q)).map(x=>({t:x,f:()=>{$('iMod').value=x}})),'Modelo / especificación']});
 attachSug('iUbic',q=>[ranked(uniq(parts.map(p=>p.ubic).concat(UBIC)),q).filter(x=>norm(x)!==norm(q)).map(x=>({t:x,f:()=>{$('iUbic').value=x}})),'Ubicaciones']);
 
 /* v78 · técnicos adicionales */
@@ -1573,12 +1580,12 @@ const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-')
 async function hashPin(pin,salt){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return b64u(b)}
 const FP='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v4M8.5 7.5a5 5 0 0 1 8.5 3.5v2a9 9 0 0 1-1 4M7 11a5 5 0 0 1 .3-1.7M7 14v-3M9.5 21a12 12 0 0 1-2-5M12 7a4 4 0 0 1 4 4v1.5M5 8a8 8 0 0 1 14 0"/></svg>';
 const BK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6H9l-6 6 6 6h11z"/><path d="m12 9 6 6m0-6-6 6"/></svg>';
-let lkBuf='',lkRes=null,lkFails=0,lkUntil=0;
+let lkBuf='',lkRes=null,lkFails=(store.get('ks-lkf')||{}).f||0,lkUntil=(store.get('ks-lkf')||{}).u||0;
 function lkDots(){const n=sec().len||4;$('lkDots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<lkBuf.length?'on':''}"></i>`).join('')}
 function lkPad(){const bio=!!sec().cred;$('lkPad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')+(bio?`<button type="button" data-a="bio" aria-label="Usar huella">${FP}</button>`:'<span></span>')+'<button type="button" data-n="0">0</button>'+`<button type="button" class="x" data-a="del" aria-label="Borrar">${BK}</button>`;
  $('lkPad').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>lkKey(b.dataset.n));const bb=$('lkPad').querySelector('[data-a=bio]');if(bb)bb.onclick=lkBio;$('lkPad').querySelector('[data-a=del]').onclick=()=>{lkBuf=lkBuf.slice(0,-1);lkDots()}}
 async function lkKey(n){if(Date.now()<lkUntil){$('lkMsg').textContent=`Espera ${Math.ceil((lkUntil-Date.now())/1000)} s`;return}const s=sec();if(lkBuf.length>=(s.len||4))return;lkBuf+=n;lkDots();if(lkBuf.length<(s.len||4))return;
- const ok=(await hashPin(lkBuf,s.salt))===s.hash;lkBuf='';if(ok){lkFails=0;lkDone(true)}else{lkFails++;$('lkMsg').textContent=lkFails>=5?'Demasiados intentos. Espera 30 segundos.':'PIN incorrecto';if(lkFails>=5){lkUntil=Date.now()+30000;lkFails=0}navigator.vibrate&&navigator.vibrate(120);lkDots()}}
+ const ok=(await hashPin(lkBuf,s.salt))===s.hash;lkBuf='';if(ok){lkFails=0;lkUntil=0;store.set('ks-lkf',null);store.set('ks-lkr',0);lkDone(true)}else{lkFails++;let wt=0;if(lkFails>=5){const r=(+store.get('ks-lkr')||0)+1;store.set('ks-lkr',r);wt=[30,120,300][Math.min(r,3)-1];lkUntil=Date.now()+wt*1000;lkFails=0}store.set('ks-lkf',{f:lkFails,u:lkUntil});$('lkMsg').textContent=wt?`Demasiados intentos. Espera ${wt>=60?wt/60+' minuto'+(wt>60?'s':''):wt+' segundos'}.`:'PIN incorrecto';navigator.vibrate&&navigator.vibrate(120);lkDots()}}
 async function lkBio(){const s=sec();if(!s.cred)return;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(s.cred)}],userVerification:'required',timeout:60000}});lkDone(true)}catch(e){$('lkMsg').textContent='No se reconoció la huella; usa el PIN'}}
 function lkDone(ok){$('lock').hidden=true;document.body.style.overflow='';const r=lkRes;lkRes=null;if(ok)store.set('ks-sec-ok',Date.now());if(r)r(ok)}
 function lockShow(mode){return new Promise(res=>{lkRes=res;lkBuf='';$('lkMsg').textContent='';$('lkT').textContent=mode==='confirm'?'Confirma con tu PIN':'Ingresa tu PIN';$('lkCancel').hidden=mode!=='confirm';$('lkForgot').hidden=mode==='confirm';lkPad();lkDots();$('lock').hidden=false;document.body.style.overflow='hidden';if(mode!=='confirm'&&sec().cred)setTimeout(lkBio,350)})}
@@ -1586,7 +1593,7 @@ $('lkCancel').onclick=()=>lkDone(false);
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))lkKey(e.key);else if(e.key==='Backspace'){lkBuf=lkBuf.slice(0,-1);lkDots()}});
 $('lkForgot').onclick=()=>{const b=$('lkForgot');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='¿Borrar los datos de este celular? Toca otra vez';$('lkMsg').textContent='Se borran solo de este celular; tus órdenes siguen en Google y las traes al conectar la nube con tu clave.';setTimeout(()=>{delete b.dataset.arm;b.textContent='¿Olvidaste el PIN?'},6000);return}
  try{localStorage.clear()}catch(e){}try{indexedDB.deleteDatabase('kernelsoft')}catch(e){}location.reload()};
-let hiddenAt=0;document.addEventListener('visibilitychange',()=>{const s=sec();if(!s.hash)return;if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&$('lock').hidden&&Date.now()-hiddenAt>=(+s.after||0)*1000)lockShow('lock')});
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{const s=sec();if(!s.hash)return;if(document.hidden){hiddenAt=Date.now();return}const own=window.ksOut&&hiddenAt-window.ksOut<15000&&Date.now()-hiddenAt<600000;window.ksOut=0;if(!own&&hiddenAt&&$('lock').hidden&&Date.now()-hiddenAt>=(+s.after||0)*1000)lockShow('lock')});
 if(sec().hash)lockShow('lock');
 /* opciones de seguridad */
 async function bioAvail(){try{return!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
@@ -1631,7 +1638,7 @@ setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange'
   if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
   if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
   if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
-  if(/^Acerca/.test(t))return['Versión 8.8 · Jeisson Andrés V. S.',''];
+  if(/^Acerca/.test(t))return['Versión 8.9 · Jeisson Andrés V. S.',''];
  }catch(e){}return['','']};
  window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
  window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
@@ -1659,6 +1666,78 @@ function sigMeta(){const g=store.get('ks-sigT');return g&&g.src?JSON.stringify({
 function sigGone(){if(nube.on())encolar({key:'cfg',a:'guardarConfig',d:{kv:cfgKV()}})}
 let todoCfg=null;{const _api=api;api=async(a,d)=>{const r=await _api(a,d);if(a==='todo')todoCfg=(r&&r.config)||{};return r}}
 {const _tn=traerNube;traerNube=async function(m){todoCfg=null;await _tn(m);try{if(!nube.on()||store.get('ks-sigT')||!todoCfg||!todoCfg.firma)return;const meta=JSON.parse(todoCfg.firma),u=await api('leerRecurso',{nombre:'firma-tecnico.png'});if(!u)return;const g=Object.assign({src:u},meta);pulling=true;store.set('ks-sigT',g);pulling=false;$('sigKeep').checked=true;if(!sigs.sigT.get())sigs.sigT.set(g);if(m)toast('Tu firma guardada volvió de Google')}catch(e){pulling=false}}}
+
+/* v8.9 · componentes: sugerencias ajustables por categoría e íconos ilustrados */
+const PC={
+'Memoria RAM':{b:'Memoria RAM',badge:'Capacidad',gen:3,g:[['Capacidad',['1 GB','2 GB','4 GB','8 GB','16 GB','32 GB']],['Tipo',['DDR2','DDR3','DDR3L','DDR4','DDR5']],['Formato',['SODIMM|portátil','DIMM|escritorio']],['Velocidad',['667 MHz','800 MHz','1066 MHz','1333 MHz','1600 MHz','2133 MHz','2400 MHz','2666 MHz','3200 MHz','4800 MHz','5600 MHz']]],m:['Kingston','Crucial','Samsung','SK Hynix','Micron','ADATA','Corsair','HyperX','Patriot','Team Group','Elpida','Ramaxel']},
+'Disco SSD':{b:'SSD',badge:'Capacidad',g:[['Capacidad',['120 GB','128 GB','240 GB','256 GB','480 GB','500 GB','512 GB','1 TB','2 TB']],['Interfaz',['SATA 2.5"','M.2 SATA','NVMe M.2 2280','NVMe M.2 2242','NVMe M.2 2230','mSATA']]],m:['Kingston','Crucial','WD','Samsung','ADATA','Hikvision','Netac','Lexar','SanDisk','Patriot','Team Group','SK Hynix']},
+'Disco HDD':{b:'Disco duro',badge:'Capacidad',g:[['Capacidad',['250 GB','320 GB','500 GB','750 GB','1 TB','2 TB','4 TB']],['Tamaño',['2.5"|portátil','3.5"|escritorio']],['Velocidad',['5400 RPM','7200 RPM']]],m:['WD','Seagate','Toshiba','HGST','Hitachi','Samsung']},
+'Pantalla':{b:'Pantalla',badge:'Tamaño',g:[['Tamaño',['10.1"','11.6"','12.5"','13.3"','14"','15.6"','17.3"']],['Resolución',['HD','FHD','QHD']],['Conector',['30 pines eDP','40 pines eDP','40 pines LVDS']],['Acabado',['Mate','Brillante','Táctil']]],m:['BOE','AUO','LG','Innolux','Samsung','Chi Mei','Sharp']},
+'Batería':{b:'Batería',g:[['Para',['de portátil','de celular','de tablet','CMOS CR2032']],['Celdas',['3 celdas','4 celdas','6 celdas']],['Voltaje',['7.4 V','11.1 V','11.4 V','14.8 V','15.2 V']]],m:['HP','Lenovo','Dell','Asus','Acer','Toshiba','Samsung','Apple','Genérica']},
+'Cargador':{b:'Cargador',badge:'Potencia',g:[['Potencia',['20 W','33 W','45 W','65 W','90 W','120 W']],['Voltaje',['5 V','12 V','19 V','19.5 V','20 V']],['Punta',['5.5 mm','4.5 mm azul','7.4 mm','4.0 mm','rectangular','USB-C','Micro USB','Lightning']]],m:['HP','Lenovo','Dell','Asus','Acer','Toshiba','Samsung','Apple','Xiaomi','Genérico']},
+'Teclado':{b:'Teclado',g:[['Para',['de portátil','USB','inalámbrico']],['Idioma',['español latino','español España','inglés']],['Extras',['retroiluminado','con marco','sin marco']]],m:['HP','Lenovo','Dell','Asus','Acer','Toshiba','Genius','Logitech','Genérico']},
+'Board / tarjeta madre':{b:'Board',g:[['Para',['de portátil','de escritorio','de celular']],['Socket',['LGA 1151','LGA 1155','LGA 1200','LGA 1700','AM4','AM5']],['Formato',['ATX','Micro ATX','Mini ITX']]],m:['Asus','Gigabyte','MSI','ASRock','Biostar','Intel','HP','Lenovo','Dell']},
+'Procesador':{b:'Procesador',g:[['Línea',['Intel Celeron','Intel Pentium','Intel Core i3','Intel Core i5','Intel Core i7','Intel Core i9','AMD Athlon','AMD Ryzen 3','AMD Ryzen 5','AMD Ryzen 7']],['Generación',['4ª gen','6ª gen','7ª gen','8ª gen','10ª gen','11ª gen','12ª gen','13ª gen']],['Socket',['LGA 1151','LGA 1155','LGA 1200','LGA 1700','AM4','AM5']]],m:['Intel','AMD']},
+'Fuente de poder':{b:'Fuente de poder',badge:'Potencia',g:[['Potencia',['300 W','450 W','500 W','550 W','650 W','750 W']],['Tipo',['ATX','SFX','80 Plus']]],m:['Corsair','EVGA','Thermaltake','Cooler Master','Unitec','Janus','Genérica']},
+'Ventilador / disipador':{b:'Ventilador',g:[['Para',['de portátil','de CPU','de case 120 mm','de case 80 mm']],['Conector',['3 pines','4 pines PWM']],['Extras',['con disipador','con pasta térmica']]],m:['HP','Lenovo','Dell','Asus','Acer','Cooler Master','Arctic','Noctua','Deepcool','Genérico']},
+'Cable / adaptador':{b:s=>/^Adaptador/.test(s.Tipo||'')?'':'Cable',g:[['Tipo',['HDMI','VGA','DisplayPort','USB-C','Micro USB','Lightning','SATA','de poder','de red RJ45','Adaptador USB a Ethernet','Adaptador WiFi USB','Adaptador HDMI a VGA','Adaptador USB-C a HDMI']],['Largo',['0.5 m','1 m','1.5 m','2 m','3 m','5 m']]],m:['Ugreen','Belkin','Unitec','TP-Link','Genérico']},
+'Periférico':{b:'',badge:'Capacidad',g:[['Tipo',['Mouse','Teclado USB','Kit teclado y mouse','Memoria USB','Micro SD','Diadema','Cámara web','Router','Repetidor WiFi','Parlante']],['Capacidad',['16 GB','32 GB','64 GB','128 GB']],['Conexión',['USB','inalámbrico','Bluetooth']]],m:['Logitech','Genius','HP','Microsoft','Redragon','Kingston','SanDisk','TP-Link','Tenda','Mercusys']},
+'Repuesto de celular':{b:'',g:[['Pieza',['Pantalla de celular','Pin de carga','Batería de celular','Tapa trasera','Cámara trasera','Cámara frontal','Flex de botones','Altavoz','Bandeja SIM']]],m:['Samsung','Xiaomi','Motorola','Apple','Huawei','Oppo','Realme','Honor','Tecno','Infinix','Vivo','ZTE']},
+'Herramienta / insumo':{b:'',g:[['Tipo',['Pasta térmica','Alcohol isopropílico','Estaño','Flux','Cinta kapton','Malla desoldadora','Pegante B-7000','Tornillos']]],m:['Mechanic','Relife','Amtech','Kaisi','Arctic','Genérico']},
+'Otro':{b:'',g:[],m:[]}};
+const pcOpt=o=>{const[v,l]=o.split('|');return{v,l:l?`${v} · ${l}`:v}};
+let pcSel={};
+const pcBase=(c,s)=>typeof c.b==='function'?c.b(s):c.b;
+function pcName(cat){const c=PC[cat];if(!c)return'';return[pcBase(c,pcSel),...c.g.map(g=>pcSel[g[0]]).filter(Boolean)].filter(Boolean).join(' ')}
+function pcFind(os,name){const n=' '+name+' ';let best='';os.forEach(o=>{const v=pcOpt(o).v;if(n.includes(' '+v+' ')&&v.length>best.length)best=v});return best}
+function pcParse(cat,name){pcSel={};const c=PC[cat];if(!c)return;c.g.forEach(([g,os])=>{const v=pcFind(os,name||'');if(v)pcSel[g]=v})}
+function pcBadge(cat,name){const c=PC[cat];if(!c||!c.badge)return'';const g=c.g.find(x=>x[0]===c.badge);return g?pcFind(g[1],name||''):''}
+/* íconos ilustrados (uno por categoría) */
+const PIC={
+ram:['#E1F5EE','#0F6E56','<rect x="6" y="22" width="52" height="20" rx="2" fill="#1D9E75"/><g fill="#2C2C2A"><rect x="10" y="26" width="8" height="10"/><rect x="21" y="26" width="8" height="10"/><rect x="35" y="26" width="8" height="10"/><rect x="46" y="26" width="8" height="10"/></g><g fill="#EF9F27"><rect x="8" y="42" width="3" height="5"/><rect x="13" y="42" width="3" height="5"/><rect x="18" y="42" width="3" height="5"/><rect x="23" y="42" width="3" height="5"/><rect x="36" y="42" width="3" height="5"/><rect x="41" y="42" width="3" height="5"/><rect x="46" y="42" width="3" height="5"/><rect x="51" y="42" width="3" height="5"/></g>'],
+ssd:['#E6F1FB','#0C447C','<rect x="10" y="16" width="44" height="36" rx="4" fill="#185FA5"/><rect x="16" y="22" width="32" height="16" rx="2" fill="#E6F1FB"/><text x="32" y="33" font-size="8" fill="#0C447C" text-anchor="middle" font-weight="700" font-family="Inter,system-ui,sans-serif">SSD</text><rect x="20" y="44" width="24" height="3" rx="1.5" fill="#85B7EB"/>'],
+hdd:['#F1EFE8','#444441','<rect x="10" y="12" width="44" height="44" rx="4" fill="#888780"/><circle cx="32" cy="32" r="14" fill="#D3D1C7"/><circle cx="32" cy="32" r="3" fill="#444441"/><path d="M32 32 L48 46" stroke="#2C2C2A" stroke-width="2.5" stroke-linecap="round"/>'],
+pan:['#EEEDFE','#3C3489','<rect x="10" y="16" width="44" height="28" rx="3" fill="#26215C"/><rect x="13" y="19" width="38" height="22" fill="#7F77DD"/><path d="M13 41 L29 19 H38 L22 41Z" fill="#AFA9EC" opacity=".6"/><rect x="6" y="46" width="52" height="5" rx="2" fill="#534AB7"/>'],
+bat:['#EAF3DE','#27500A','<rect x="8" y="22" width="44" height="24" rx="4" fill="#3B6D11"/><rect x="52" y="29" width="5" height="10" rx="1.5" fill="#3B6D11"/><rect x="12" y="26" width="10" height="16" rx="2" fill="#97C459"/><rect x="24" y="26" width="10" height="16" rx="2" fill="#97C459"/><rect x="36" y="26" width="10" height="16" rx="2" fill="#C0DD97"/>'],
+car:['#FAEEDA','#854F0B','<rect x="8" y="20" width="30" height="22" rx="4" fill="#2C2C2A"/><path d="M20 28 L16 33 H21 L18 38" stroke="#EF9F27" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 31 C48 31 46 48 56 48" stroke="#444441" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="53" y="44" width="6" height="8" rx="1" fill="#BA7517"/>'],
+tec:['#F1EFE8','#2C2C2A','<rect x="6" y="22" width="52" height="26" rx="4" fill="#444441"/><g fill="#D3D1C7"><rect x="10" y="26" width="6" height="5" rx="1"/><rect x="18" y="26" width="6" height="5" rx="1"/><rect x="26" y="26" width="6" height="5" rx="1"/><rect x="34" y="26" width="6" height="5" rx="1"/><rect x="42" y="26" width="6" height="5" rx="1"/><rect x="50" y="26" width="4" height="5" rx="1"/><rect x="10" y="33" width="6" height="5" rx="1"/><rect x="18" y="33" width="6" height="5" rx="1"/><rect x="26" y="33" width="6" height="5" rx="1"/><rect x="34" y="33" width="6" height="5" rx="1"/><rect x="42" y="33" width="12" height="5" rx="1"/><rect x="18" y="40" width="28" height="4" rx="1"/></g>'],
+brd:['#E1F5EE','#04342C','<rect x="8" y="10" width="48" height="46" rx="3" fill="#0F6E56"/><rect x="22" y="24" width="20" height="20" rx="2" fill="#2C2C2A"/><rect x="12" y="14" width="6" height="18" fill="#5DCAA5"/><rect x="46" y="14" width="6" height="8" fill="#888780"/><rect x="46" y="44" width="6" height="8" fill="#888780"/><path d="M18 48 H40 M18 52 H34" stroke="#EF9F27" stroke-width="1.5"/>'],
+cpu:['#F1EFE8','#444441','<g stroke="#BA7517" stroke-width="2.5"><path d="M22 10v8M32 10v8M42 10v8M22 50v8M32 50v8M42 50v8M8 24h8M8 34h8M8 44h8M48 24h8M48 34h8M48 44h8"/></g><rect x="16" y="18" width="32" height="32" rx="4" fill="#5F5E5A"/><rect x="22" y="24" width="20" height="20" rx="2" fill="#B4B2A9"/><text x="32" y="37" font-size="8" fill="#2C2C2A" text-anchor="middle" font-weight="700" font-family="Inter,system-ui,sans-serif">CPU</text>'],
+fue:['#F1EFE8','#2C2C2A','<rect x="8" y="16" width="48" height="36" rx="3" fill="#5F5E5A"/><circle cx="26" cy="34" r="12" fill="#2C2C2A"/><g stroke="#888780" stroke-width="1.5"><path d="M16 34h20M26 24v20M19 27l14 14M33 27L19 41"/></g><rect x="42" y="22" width="9" height="6" rx="1" fill="#D3D1C7"/><path d="M46 52 C46 58 52 58 56 58" stroke="#EF9F27" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+ven:['#E6F1FB','#042C53','<circle cx="32" cy="34" r="22" fill="#0C447C"/><g fill="#85B7EB"><path d="M32 34 C30 22 36 16 42 16 C40 24 36 30 32 34Z"/><path d="M32 34 C44 32 50 38 50 44 C42 42 36 38 32 34Z"/><path d="M32 34 C34 46 28 52 22 52 C24 44 28 38 32 34Z"/><path d="M32 34 C20 36 14 30 14 24 C22 26 28 30 32 34Z"/></g><circle cx="32" cy="34" r="4" fill="#E6F1FB"/>'],
+cab:['#FAEEDA','#633806','<rect x="8" y="14" width="18" height="14" rx="3" fill="#444441"/><rect x="11" y="17" width="12" height="5" rx="1" fill="#EF9F27"/><path d="M17 28 C17 46 47 26 47 44" stroke="#2C2C2A" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="38" y="44" width="18" height="12" rx="3" fill="#444441"/><rect x="41" y="47" width="12" height="4" rx="1" fill="#BA7517"/>'],
+per:['#FBEAF0','#72243E','<rect x="18" y="14" width="28" height="42" rx="14" fill="#4B1528"/><path d="M32 14 V30" stroke="#ED93B1" stroke-width="2"/><path d="M18 30 H46" stroke="#ED93B1" stroke-width="2"/><rect x="30" y="19" width="4" height="7" rx="2" fill="#D4537E"/><path d="M32 14 C32 8 40 8 42 4" stroke="#993556" stroke-width="2" fill="none"/>'],
+cel:['#FBEAF0','#4B1528','<rect x="20" y="8" width="24" height="50" rx="5" fill="#4B1528"/><rect x="23" y="13" width="18" height="36" rx="2" fill="#ED93B1"/><circle cx="32" cy="53" r="2" fill="#D4537E"/>'],
+her:['#FAECE7','#712B13','<path d="M14 52 L36 30" stroke="#712B13" stroke-width="7" stroke-linecap="round"/><path d="M36 30 a10 10 0 1 1 6 -14 l-6 6 4 4 6 -6 a10 10 0 0 1 -10 10Z" fill="#D85A30"/><circle cx="12" cy="20" r="6" fill="#F0997B"/><path d="M12 20 C20 20 18 32 26 32" stroke="#993C1D" stroke-width="2" fill="none"/>'],
+otr:['#F1EFE8','#5F5E5A','<path d="M10 22 L32 12 L54 22 L54 46 L32 56 L10 46Z" fill="#BA7517"/><path d="M10 22 L32 32 L54 22" stroke="#854F0B" stroke-width="2" fill="none"/><path d="M32 32 V56" stroke="#854F0B" stroke-width="2"/><path d="M21 17 L43 27 V34" stroke="#FAC775" stroke-width="3" fill="none"/>']};
+const PICK={'Memoria RAM':'ram','Disco SSD':'ssd','Disco HDD':'hdd','Pantalla':'pan','Batería':'bat','Cargador':'car','Teclado':'tec','Board / tarjeta madre':'brd','Procesador':'cpu','Fuente de poder':'fue','Ventilador / disipador':'ven','Cable / adaptador':'cab','Periférico':'per','Repuesto de celular':'cel','Herramienta / insumo':'her','Otro':'otr'};
+function partIcon(cat,badge){const[bg,dk,art]=PIC[PICK[cat]||'otr'];badge=String(badge||'').replace(/"/g,'″');const w=badge?Math.round(8+badge.length*5.4):0;
+ return`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="${bg}"/>${art}${badge?`<rect x="${61-w}" y="3" width="${w}" height="14" rx="7" fill="${dk}"/><text x="${61-w/2}" y="13" font-size="8.5" font-weight="700" fill="#fff" text-anchor="middle" font-family="Inter,system-ui,sans-serif">${esc(badge)}</text>`:''}</svg>`}
+const partIconOf=p=>partIcon(p.cat,pcBadge(p.cat,p.nombre));
+/* armador por botones */
+function pcRender(){const cat=$('iCat').value,c=PC[cat]||{g:[],m:[]},box=$('iBuild'),nm=$('iNom').value;
+ const row=(lab,os,cur,k)=>`<div><p class="bl">${esc(lab)}</p><div class="cs">${os.map(o=>{const x=pcOpt(o);return`<button type="button" data-${k}="${esc(lab)}" data-v="${esc(x.v)}" aria-pressed="${cur===x.v}">${esc(x.l)}</button>`}).join('')}</div></div>`;
+ box.innerHTML=c.g.length||c.m.length?`<p class="bh">Toca para armar el nombre (puedes editarlo arriba)</p>`+c.g.map(([g,os])=>row(g,os,pcSel[g],'g')).join('')+(c.m.length?row('Marca',c.m,$('iMarca').value.trim(),'m'):''):'';box.hidden=!box.innerHTML;
+ box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=b.dataset.g;pcSel[g]=pcSel[g]===b.dataset.v?'':b.dataset.v;const auto=$('iNom').dataset.auto||'',cur=$('iNom').value.trim();if(!cur||cur===auto||!auto&&cur===pcBase(c,{})){const n=pcName(cat);$('iNom').value=n;$('iNom').dataset.auto=n}else toast('Escribiste el nombre a mano: bórralo para que se arme solo');pcRender()});
+ box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{$('iMarca').value=$('iMarca').value.trim()===b.dataset.v?'':b.dataset.v;pcRender()});
+ $('iIco').innerHTML=partIcon(cat,pcBadge(cat,nm))}
+$('iCat').addEventListener('change',()=>{const cur=$('iNom').value.trim(),auto=$('iNom').dataset.auto||'';pcSel={};if(!cur||cur===auto){const n=pcName($('iCat').value);$('iNom').value=n;$('iNom').dataset.auto=n}pcRender()});
+$('iNom').addEventListener('input',()=>{const v=$('iNom').value;pcParse($('iCat').value,v);if(v!==$('iNom').dataset.auto)$('iNom').dataset.auto='';pcRender()});
+$('iMarca').addEventListener('input',()=>pcRender());
+{const _c=iClear;iClear=function(){_c();pcSel={};$('iNom').dataset.auto='';pcRender()}}
+{const _o=iOpen;iOpen=function(p){_o(p);pcParse(p.cat,p.nombre);$('iNom').dataset.auto='';pcRender()}}
+/* catálogo para sugerir al escribir (combinaciones reales) */
+const RAMOK={DDR2:['1 GB','2 GB','4 GB'],DDR3:['1 GB','2 GB','4 GB','8 GB'],DDR3L:['2 GB','4 GB','8 GB'],DDR4:['4 GB','8 GB','16 GB','32 GB'],DDR5:['8 GB','16 GB','32 GB']};
+const PCAT2=(()=>{const out=[];Object.entries(PC).forEach(([cat,c])=>{const k=Math.min(c.gen||2,c.g.length);if(!k)return;const gs=c.g.slice(0,k);let combos=[{}];gs.forEach(([g,os])=>{const n=[];combos.forEach(cb=>os.forEach(o=>n.push(Object.assign({},cb,{[g]:pcOpt(o).v}))));combos=n});
+ combos.forEach(cb=>{if(cat==='Memoria RAM'&&!(RAMOK[cb.Tipo]||[]).includes(cb.Capacidad))return;if(cat==='Periférico'&&cb.Capacidad&&!/^(Memoria USB|Micro SD)$/.test(cb.Tipo))return;
+  const name=[pcBase(c,cb),...gs.map(([g])=>cb[g])].filter(Boolean).join(' ');const sub=gs.map(([g,os])=>{const o=os.find(x=>pcOpt(x).v===cb[g]);return o&&o.includes('|')?o.split('|')[1]:''}).filter(Boolean).join(' · ');out.push([name,cat,sub])});
+ if(cat==='Periférico')c.g[0][1].forEach(t=>out.push([t,cat,'']))});return out})();
+
+/* v8.9 · PIN: salir por algo que abrió la app (cámara, galería, compartir, WhatsApp, llamar) no cuenta como salir */
+document.addEventListener('click',e=>{if(e.target.closest('label.drop,input[type=file],a[href^="tel:"],a[href^="sms:"],a[href^="mailto:"],a[target=_blank],button.wa,.shbtn,#waSend,#cfSend'))window.ksOut=Date.now()},true);
+{const _wo=window.open;window.open=function(){window.ksOut=Date.now();return _wo.apply(window,arguments)}}
+if(navigator.share){const _sh=navigator.share.bind(navigator);navigator.share=d=>{window.ksOut=Date.now();return _sh(d)}}
+pcRender();
 
 load();{const nums=new Set(orders.map(o=>o.num));let ch=0;dirList.forEach(r=>{if(r.orden&&!nums.has(r.orden)&&r.orden!==$('num').value){Object.assign(r,{orden:'',servicio:'',entrega:'',vence:''});ch++}});if(ch)store.set('ks-remotos',dirList)}lastC=$('cNombre').value;if(!$('rNombre').value)$('rNombre').value=lastC;renderPhotos();renderDir();renderReg();showEdit();bkCheck();
 applyOpts();{const t=localTel($('cTel').value);if(t!==$('cTel').value){$('cTel').value=t;saveDraft()}}addIcons();
