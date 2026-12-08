@@ -1614,7 +1614,7 @@ function ntPaint(){const p=window.Notification?Notification.permission:'na',c=nt
  $('ntAsk').hidden=p!=='default';[['ntPay','pay'],['ntGar','gar'],['ntSync','sync']].forEach(([id,k])=>{$(id).checked=!!c[k];$(id).disabled=p!=='granted'});$('ntTest').hidden=p!=='granted'}
 $('ntAsk').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}ntPaint();if(Notification.permission==='granted')ntCheck(true)};
 [['ntPay','pay'],['ntGar','gar'],['ntSync','sync']].forEach(([id,k])=>$(id).addEventListener('change',()=>{const c=ntCfg();c[k]=$(id).checked;store.set('ks-nt',c)}));
-async function ntShow(title,body,tag){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body,tag,icon:'icon-192.png',badge:'icon-192.png'};if(reg)await reg.showNotification(title,o);else new Notification(title,o)}catch(e){}}
+async function ntShow(title,body,tag){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body,tag,icon:'icon-512.png',badge:'badge-96.png'};if(reg)await reg.showNotification(title,o);else new Notification(title,o)}catch(e){}}
 $('ntTest').onclick=()=>ntShow('Kernel Soft','Así se verán tus avisos.','prueba');
 function ntCheck(force){if(!window.Notification||Notification.permission!=='granted')return;const c=ntCfg(),hoy=iso(today()),once=k=>{if(!force&&store.get('ks-nt-'+k)===hoy)return false;store.set('ks-nt-'+k,hoy);return true};
  const dia=d=>{const t=d.toLocaleDateString('es-CO',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)},
