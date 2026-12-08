@@ -628,7 +628,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <div><button type="button" class="dzbtn" id="optClr">Limpiar los campos de la orden…</button><p class="hint">Borra lo que tienes en pantalla para empezar de cero. Pide confirmación antes.</p></div>
   </section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 8.9</b> · 06/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.0</b> · 08/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -1617,9 +1617,23 @@ $('ntAsk').onclick=async()=>{try{await Notification.requestPermission()}catch(e)
 async function ntShow(title,body,tag){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body,tag,icon:'icon-192.png',badge:'icon-192.png'};if(reg)await reg.showNotification(title,o);else new Notification(title,o)}catch(e){}}
 $('ntTest').onclick=()=>ntShow('Kernel Soft','Así se verán tus avisos.','prueba');
 function ntCheck(force){if(!window.Notification||Notification.permission!=='granted')return;const c=ntCfg(),hoy=iso(today()),once=k=>{if(!force&&store.get('ks-nt-'+k)===hoy)return false;store.set('ks-nt-'+k,hoy);return true};
- if(c.pay){const pen=orders.filter(o=>moneyFrom(o.raw).s>0&&(o.raw.pEstado||'Pendiente')==='Pendiente');if(pen.length&&once('pay'))ntShow(`${pen.length} pago${pen.length===1?'':'s'} pendiente${pen.length===1?'':'s'}`,`Por cobrar: ${cop(pen.reduce((a,o)=>a+moneyFrom(o.raw).s,0))} · ${pen.slice(0,3).map(o=>o.raw.cNombre).join(', ')}`,'pagos')}
- if(c.gar){const g=orders.filter(o=>{const st=status(parse(o.vence));return st&&!st.expired&&st.left<=5});if(g.length&&once('gar'))ntShow(`${g.length} garantía${g.length===1?'':'s'} por vencer`,g.slice(0,3).map(o=>`${o.num} ${o.raw.cNombre}`).join(' · '),'garantias')}
- if(c.sync&&nube.on()&&cola.length&&(!lastSync||Date.now()-lastSync>864e5)&&once('sync'))ntShow(`${cola.length} cambio${cola.length===1?'':'s'} sin subir a Google`,'Abre la app con internet para que se envíen.','nube')}
+ const dia=d=>{const t=d.toLocaleDateString('es-CO',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)},
+  eq=r=>[tipoOf(r),r.eMarca,r.eModelo].filter(Boolean).join(' '),hace=n=>n===0?'desde hoy':n===1?'hace 1 día':`hace ${n} días`;
+ /* pagos pendientes: uno por orden (los 3 más antiguos) + resumen si hay más */
+ if(c.pay){const pen=orders.filter(o=>moneyFrom(o.raw).s>0&&(o.raw.pEstado||'Pendiente')==='Pendiente').sort((a,b)=>(pendSince(b.raw)||0)-(pendSince(a.raw)||0));
+  if(pen.length&&once('pay')){const tot=pen.reduce((a,o)=>a+moneyFrom(o.raw).s,0);
+   pen.slice(0,3).forEach(o=>{const r=o.raw,m=moneyFrom(r),d=pendSince(r);
+    ntShow(`💰 Pago pendiente · ${o.num}`,`${r.cNombre||'Cliente'} debe ${cop(m.s)}${m.a?` (abonó ${cop(m.a)} de ${cop(m.t)})`:''}.\nPendiente ${d===null?'':hace(d)} (desde ${r.fEntrega?'la entrega el '+fmtD(r.fEntrega):'el ingreso el '+fmtD(r.fIngreso)}).\n${o.lastRem?'Último recordatorio: '+fmtD(o.lastRem):'Aún no le has enviado recordatorio'}.`,'pago-'+o.num)});
+   if(pen.length>3)ntShow(`💰 ${pen.length} pagos pendientes en total`,`Por cobrar: ${cop(tot)}. Además de los anteriores: ${pen.slice(3,6).map(o=>`${o.num} ${o.raw.cNombre}`).join(', ')}${pen.length>6?` y ${pen.length-6} más`:''}. Míralos en Cobro → Recordatorio de pagos.`,'pagos')}}
+ /* garantías: vence hoy o en 5 días hábiles o menos; también las que vencieron ayer */
+ if(c.gar){const g=orders.map(o=>{const v=parse(o.vence),st=status(v);return{o,v,st}}).filter(x=>x.st&&(x.st.expired?x.st.ago<=1:x.st.left<=5)).sort((a,b)=>a.v-b.v);
+  if(g.length&&once('gar')){g.slice(0,3).forEach(({o,v,st})=>{const r=o.raw;
+    const cuando=st.expired?`Venció ayer, ${dia(v).toLowerCase()}`:st.left===0?`Vence HOY, ${dia(v).toLowerCase()}`:`Vence el ${dia(v).toLowerCase()} · faltan ${st.left} día${st.left===1?'':'s'} hábil${st.left===1?'':'es'}`;
+    ntShow(`🛡️ ${st.expired?'Garantía vencida':st.left===0?'Garantía vence hoy':'Garantía por vencer'} · ${o.num}`,`${r.cNombre||'Cliente'}${eq(r)?' · '+eq(r):''}${r.eSerial?' (S/N '+r.eSerial+')':''}.\n${cuando}.\n${SKUS[+r.sku||0][1]}${r.fEntrega?' · entregado el '+fmtD(r.fEntrega):''}.`,'gar-'+o.num)});
+   if(g.length>3)ntShow(`🛡️ ${g.length} garantías por vencer`,`Además: ${g.slice(3,6).map(({o,v})=>`${o.num} ${o.raw.cNombre} (vence ${fmtD(iso(v))})`).join(', ')}${g.length>6?` y ${g.length-6} más`:''}.`,'garantias')}}
+ /* cambios sin subir a Google */
+ if(c.sync&&nube.on()&&cola.length&&(!lastSync||Date.now()-lastSync>864e5)&&once('sync')){const h=lastSync?Math.floor((Date.now()-lastSync)/36e5):null,od=new Set(cola.filter(x=>/^o:/.test(x.key||'')).map(x=>x.key.slice(2)));
+  ntShow(`☁️ ${cola.length} cambio${cola.length===1?'':'s'} sin subir a Google`,`${lastSync?`Último envío: ${new Date(lastSync).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'numeric',minute:'2-digit'})} (hace ${h>=48?Math.floor(h/24)+' días':h+' horas'})`:'Aún no se ha enviado nada a Google'}.\n${od.size?`Órdenes esperando: ${[...od].slice(0,4).join(', ')}${od.size>4?` y ${od.size-4} más`:''}.\n`:''}${navigator.onLine?'Abre la app para que se envíen.':'Estás sin internet: se envían solos al volver la señal.'}`,'nube')}}
 setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>ntCheck(false),1500)});
 {const _ob=$('optBtn').onclick;$('optBtn').onclick=()=>{_ob();secPaint();ntPaint()}}
 
@@ -1638,7 +1652,7 @@ setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange'
   if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
   if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
   if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
-  if(/^Acerca/.test(t))return['Versión 8.9 · Jeisson Andrés V. S.',''];
+  if(/^Acerca/.test(t))return['Versión 9.0 · Jeisson Andrés V. S.',''];
  }catch(e){}return['','']};
  window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
  window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
