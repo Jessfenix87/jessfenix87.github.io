@@ -599,14 +599,13 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
       </div>
   </section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4 4 0 0 1-.5 10"/><path d="M12 11v9m-3-3 3 3 3-3"/></svg>Respaldo</h4>
-    <div><label for="optBkF">Aviso de respaldo</label><p class="hint" id="optBkLast" style="margin:0 0 8px"></p><select id="optBkF" autocomplete="off"><option value="1">Recordarme cada día</option><option value="3">Recordarme cada 3 días</option><option value="7">Recordarme cada semana</option></select><p class="hint">El aviso sale arriba al abrir la app cuando se cumple el plazo y tienes órdenes guardadas. Cualquier respaldo (completo o liviano) reinicia el conteo.</p>
+    <div><label for="optBkF">Aviso de respaldo</label><p class="hint" id="optBkLast" style="margin:0 0 8px"></p><select id="optBkF" autocomplete="off"><option value="1">Recordarme cada día</option><option value="3">Recordarme cada 3 días</option><option value="7">Recordarme cada semana</option></select><p class="hint">El aviso sale arriba al abrir la app cuando se cumple el plazo y tienes órdenes guardadas. Descargar la copia de seguridad reinicia el conteo.</p>
     <div class="stack-btns">
-      <div class="bkopt"><button type="button" id="expCsv">Exportar a Excel (CSV)</button><p class="hint">Ej.: sacar las cuentas del mes o pasarle la lista de órdenes al contador.</p></div>
-      <div class="bkopt"><button type="button" id="expJson">Respaldo completo (con fotos y firmas)</button><p class="hint">Ej.: antes de cambiar de celular o formatearlo. Lleva todo, por eso pesa más.</p></div>
-      <div class="bkopt"><button type="button" id="expLite">Respaldo liviano (sin fotos)</button><p class="hint">Ej.: una copia rápida para guardar en Drive o mandarte por WhatsApp. Pesa poco.</p></div>
-      <div class="bkopt"><label class="drop">Importar un respaldo<input id="impJson" type="file" accept=".json,application/json" aria-label="Importar respaldo"></label><p class="hint">Ej.: en un celular nuevo, para recuperar un respaldo que descargaste con los botones de arriba.</p></div>
+      <div class="bkopt"><button type="button" id="expCsv">Exportar a Excel (CSV)</button><p class="hint">Descarga una tabla con todas las órdenes, una fila por orden: cliente, equipo, servicio, valores, pagos y garantía. No incluye fotos, firmas ni el PIN/contraseña del cliente. Se abre en Excel o Google Sheets.</p></div>
+      <div class="bkopt"><button type="button" id="expJson">Descargar copia de seguridad</button><p class="hint">Guarda en un solo archivo todo lo de la app: órdenes con sus fotos y firmas, directorio remoto, inventario, medios de pago con QR, datos del negocio y numeración. Con «Importar» lo recuperas todo en este u otro celular. Pesa más por las fotos.</p></div>
+      <div class="bkopt"><label class="drop">Importar una copia de seguridad<input id="impJson" type="file" accept=".json,application/json" aria-label="Importar copia de seguridad"></label><p class="hint">Carga un archivo de copia y suma lo que no esté en este celular. No borra nada; si una orden ya existe, se queda la versión más reciente.</p></div>
     </div>
-    <p class="hint">Con la nube conectada, tus datos ya se guardan solos en Google; estos archivos son una copia extra en tus manos.</p></div>
+    <p class="hint">🔒 La copia incluye los datos de tus clientes y su PIN/contraseña: guárdala solo en lugares tuyos, como tu Drive o tu computador. Con la nube conectada, todo se guarda solo en Google; este archivo es una copia extra.</p></div>
   </section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Seguridad</h4>
     <label class="chk"><input type="checkbox" id="secPinOn"> Pedir PIN al abrir la app</label>
@@ -1194,7 +1193,7 @@ async function backup(full){const b={};bfields.forEach(el=>b[el.id]=el.value);
  if(full){toast('Preparando respaldo con fotos…');data.media={};for(const o of orders){try{const m=await idb.get('m:'+o.num);if(m)data.media[o.num]=m}catch(e){}}}
  const txt=JSON.stringify(data),mb=(txt.length/1048576).toFixed(1);
  if(await save(`Respaldo Kernel Soft ${full?'completo':'liviano'} ${iso(today())}.json`,txt)){toast(`Respaldo descargado (${mb} MB)`);store.set('ks-lastbk',Date.now());bkCheck()}}
-$('expJson').onclick=()=>backup(true);$('expLite').onclick=()=>backup(false);
+$('expJson').onclick=()=>backup(true);
 $('impJson').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  let d;try{d=JSON.parse(await f.text())}catch(err){toast('El archivo no es un respaldo válido');return}
  if(!d||d.app!=='kernelsoft-os'){toast('El archivo no es un respaldo de esta app');return}
