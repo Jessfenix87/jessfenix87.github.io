@@ -230,6 +230,8 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 .item.part.hasic{grid-template-columns:56px minmax(0,1fr);column-gap:12px}.item.part.hasic>*{grid-column:2}.item.part.hasic>.picon{grid-column:1;grid-row:1/span 3;width:56px;height:56px;align-self:start}.item.part.hasic>.acts{grid-column:1/-1}
 .inamer{display:flex;gap:10px;align-items:center}.inamer .picon{width:46px;height:46px;flex:none}.inamer input{flex:1}
 .bld{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--field)}.bld .bh{margin:0;font-size:12.5px;color:var(--mute)}.bld .bl{font-size:12.5px;font-weight:600;color:var(--mute);margin:0 0 5px}.bld .cs{display:flex;flex-wrap:wrap;gap:6px}.bld .cs button{min-height:34px;padding:4px 12px;font-size:13px;border-radius:999px;font-weight:500}.bld .cs button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.clrlink{justify-self:center;min-height:36px;padding:4px 12px;border:0;background:transparent;color:var(--mute);font-size:13px;font-weight:600}.clrlink .ic{width:16px;height:16px;margin-inline-end:5px}.clrlink:active{color:var(--bad)}
+.bkopt{display:grid;gap:0}.bkopt>button,.bkopt>label{width:100%}.bkopt .hint{margin:4px 4px 6px;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -371,6 +373,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     </div>
   </section>
   <button type="button" class="pvbtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Vista previa del PDF</button>
+  <button type="button" class="clrlink" id="optClr"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21h10"/><path d="M5.5 13.5 13 6l5 5-7.5 7.5a2 2 0 0 1-2.8 0l-2.2-2.2a2 2 0 0 1 0-2.8z"/><path d="m9 10 5 5"/></svg>Limpiar formulario</button>
 
 </div>
 
@@ -598,12 +601,12 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8a4 4 0 0 1-.5 10"/><path d="M12 11v9m-3-3 3 3 3-3"/></svg>Respaldo</h4>
     <div><label for="optBkF">Aviso de respaldo</label><p class="hint" id="optBkLast" style="margin:0 0 8px"></p><select id="optBkF" autocomplete="off"><option value="1">Recordarme cada día</option><option value="3">Recordarme cada 3 días</option><option value="7">Recordarme cada semana</option></select><p class="hint">El aviso sale arriba al abrir la app cuando se cumple el plazo y tienes órdenes guardadas. Cualquier respaldo (completo o liviano) reinicia el conteo.</p>
     <div class="stack-btns">
-      <button type="button" id="expCsv">Exportar a Excel (CSV)</button>
-      <button type="button" id="expJson">Respaldo completo (con fotos y firmas)</button>
-      <button type="button" id="expLite">Respaldo liviano (sin fotos)</button>
-      <label class="drop">Importar un respaldo<input id="impJson" type="file" accept=".json,application/json" aria-label="Importar respaldo"></label>
+      <div class="bkopt"><button type="button" id="expCsv">Exportar a Excel (CSV)</button><p class="hint">Ej.: sacar las cuentas del mes o pasarle la lista de órdenes al contador.</p></div>
+      <div class="bkopt"><button type="button" id="expJson">Respaldo completo (con fotos y firmas)</button><p class="hint">Ej.: antes de cambiar de celular o formatearlo. Lleva todo, por eso pesa más.</p></div>
+      <div class="bkopt"><button type="button" id="expLite">Respaldo liviano (sin fotos)</button><p class="hint">Ej.: una copia rápida para guardar en Drive o mandarte por WhatsApp. Pesa poco.</p></div>
+      <div class="bkopt"><label class="drop">Importar un respaldo<input id="impJson" type="file" accept=".json,application/json" aria-label="Importar respaldo"></label><p class="hint">Ej.: en un celular nuevo, para recuperar un respaldo que descargaste con los botones de arriba.</p></div>
     </div>
-    <p class="hint">El respaldo trae órdenes, directorio remoto, QR y llaves, datos del negocio y numeración. Sirve para pasar a otro celular y para la mudanza a Google.</p></div>
+    <p class="hint">Con la nube conectada, tus datos ya se guardan solos en Google; estos archivos son una copia extra en tus manos.</p></div>
   </section>
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Seguridad</h4>
     <label class="chk"><input type="checkbox" id="secPinOn"> Pedir PIN al abrir la app</label>
@@ -624,9 +627,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <button type="button" id="ntTest">Probar notificación</button>
     <p class="hint">Avisan como máximo una vez al día, al abrir la app. Los avisos con la app cerrada llegan con el APK (fase 6).</p>
   </section>
-  <section class="og dz"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>Zona de cuidado</h4>
-    <div><button type="button" class="dzbtn" id="optClr">Limpiar los campos de la orden…</button><p class="hint">Borra lo que tienes en pantalla para empezar de cero. Pide confirmación antes.</p></div>
-  </section>
+  
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
     <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.0</b> · 08/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
