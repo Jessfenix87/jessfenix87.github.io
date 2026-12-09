@@ -232,6 +232,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 .bld{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--field)}.bld .bh{margin:0;font-size:12.5px;color:var(--mute)}.bld .bl{font-size:12.5px;font-weight:600;color:var(--mute);margin:0 0 5px}.bld .cs{display:flex;flex-wrap:wrap;gap:6px}.bld .cs button{min-height:34px;padding:4px 12px;font-size:13px;border-radius:999px;font-weight:500}.bld .cs button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .clrlink{justify-self:center;min-height:36px;padding:4px 12px;border:0;background:transparent;color:var(--mute);font-size:13px;font-weight:600}.clrlink .ic{width:16px;height:16px;margin-inline-end:5px}.clrlink:active{color:var(--bad)}
 .bkopt{display:grid;gap:0}.bkopt>button,.bkopt>label{width:100%}.bkopt .hint{margin:4px 4px 6px;font-size:12.5px}
+#splash:not(.go) *{animation-play-state:paused!important}
 </style>
 </head>
 <body>
@@ -627,7 +628,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   </section>
   
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.2</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.3</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -1519,7 +1520,11 @@ pintarNube();setTimeout(()=>traerNube(false),1200);document.addEventListener('vi
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* v8.2 · animación de apertura (se salta al tocar) */
-{const sp=$('splash');let gone=false;const out=()=>{if(gone)return;gone=true;sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.addEventListener('pointerdown',out);setTimeout(out,matchMedia('(prefers-reduced-motion: reduce)').matches?600:2800)}
+{const sp=$('splash');let gone=false,t=0,started=false;const out=()=>{if(gone)return;gone=true;clearTimeout(t);sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.addEventListener('pointerdown',out);
+ /* v9.3 · la animación arranca cuando la página ya está a la vista (al instalarla desde Chrome, Chrome muestra su propia pantalla mientras carga) */
+ const start=()=>{if(started||gone)return;started=true;sp.classList.add('go');t=setTimeout(out,matchMedia('(prefers-reduced-motion: reduce)').matches?600:2800)};
+ const ready=()=>setTimeout(()=>{if(document.visibilityState==='visible')start();else document.addEventListener('visibilitychange',function f(){if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',f);start()}})},150);
+ if(document.readyState==='complete')ready();else window.addEventListener('load',ready,{once:true});setTimeout(start,6000)}
 /* v8.2 · enviar el PDF directo con el menú de compartir del teléfono (WhatsApp, Gmail…) */
 const canShareFiles=(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]}))}catch(e){return false}})();
 async function sharePdf(r,text){if(!r)return;try{const f=new File([r.blob],r.name,{type:'application/pdf'});await navigator.share({files:[f],text});toast('Listo: revisa que se haya enviado')}catch(e){if(e&&e.name==='AbortError')return;toast('No se pudo compartir; usa «1. Descargar» y «2. Abrir chat»')}}
@@ -1652,7 +1657,7 @@ setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange'
   if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
   if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
   if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
-  if(/^Acerca/.test(t))return['Versión 9.2 · Jeisson Andrés V. S.',''];
+  if(/^Acerca/.test(t))return['Versión 9.3 · Jeisson Andrés V. S.',''];
  }catch(e){}return['','']};
  window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
  window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
