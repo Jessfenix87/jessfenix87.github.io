@@ -627,7 +627,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   </section>
   
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.0</b> · 08/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.1</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -1585,14 +1585,15 @@ function lkPad(){const bio=!!sec().cred;$('lkPad').innerHTML=[1,2,3,4,5,6,7,8,9]
  $('lkPad').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>lkKey(b.dataset.n));const bb=$('lkPad').querySelector('[data-a=bio]');if(bb)bb.onclick=lkBio;$('lkPad').querySelector('[data-a=del]').onclick=()=>{lkBuf=lkBuf.slice(0,-1);lkDots()}}
 async function lkKey(n){if(Date.now()<lkUntil){$('lkMsg').textContent=`Espera ${Math.ceil((lkUntil-Date.now())/1000)} s`;return}const s=sec();if(lkBuf.length>=(s.len||4))return;lkBuf+=n;lkDots();if(lkBuf.length<(s.len||4))return;
  const ok=(await hashPin(lkBuf,s.salt))===s.hash;lkBuf='';if(ok){lkFails=0;lkUntil=0;store.set('ks-lkf',null);store.set('ks-lkr',0);lkDone(true)}else{lkFails++;let wt=0;if(lkFails>=5){const r=(+store.get('ks-lkr')||0)+1;store.set('ks-lkr',r);wt=[30,120,300][Math.min(r,3)-1];lkUntil=Date.now()+wt*1000;lkFails=0}store.set('ks-lkf',{f:lkFails,u:lkUntil});$('lkMsg').textContent=wt?`Demasiados intentos. Espera ${wt>=60?wt/60+' minuto'+(wt>60?'s':''):wt+' segundos'}.`:'PIN incorrecto';navigator.vibrate&&navigator.vibrate(120);lkDots()}}
-async function lkBio(){const s=sec();if(!s.cred)return;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(s.cred)}],userVerification:'required',timeout:60000}});lkDone(true)}catch(e){$('lkMsg').textContent='No se reconoció la huella; usa el PIN'}}
+let lkBioBusy=false;async function lkBio(){const s=sec();if(!s.cred||lkBioBusy||$('lock').hidden)return;lkBioBusy=true;window.ksOut=Date.now();try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(s.cred)}],userVerification:'required',timeout:60000}});lkBioBusy=false;lkDone(true)}catch(e){lkBioBusy=false;if(!$('lock').hidden)$('lkMsg').textContent='No se reconoció la huella; usa el PIN'}}
+function lkAutoBio(){const go=()=>{if(!$('lock').hidden&&document.visibilityState==='visible')setTimeout(lkBio,500)};if(document.visibilityState==='visible'&&document.hasFocus())go();else{const f=()=>{if(document.visibilityState!=='visible')return;document.removeEventListener('visibilitychange',f);window.removeEventListener('focus',f);go()};document.addEventListener('visibilitychange',f);window.addEventListener('focus',f)}}
 function lkDone(ok){$('lock').hidden=true;document.body.style.overflow='';const r=lkRes;lkRes=null;if(ok)store.set('ks-sec-ok',Date.now());if(r)r(ok)}
-function lockShow(mode){return new Promise(res=>{lkRes=res;lkBuf='';$('lkMsg').textContent='';$('lkT').textContent=mode==='confirm'?'Confirma con tu PIN':'Ingresa tu PIN';$('lkCancel').hidden=mode!=='confirm';$('lkForgot').hidden=mode==='confirm';lkPad();lkDots();$('lock').hidden=false;document.body.style.overflow='hidden';if(mode!=='confirm'&&sec().cred)setTimeout(lkBio,350)})}
+function lockShow(mode){return new Promise(res=>{lkRes=res;lkBuf='';$('lkMsg').textContent='';$('lkT').textContent=mode==='confirm'?'Confirma con tu PIN':'Ingresa tu PIN';$('lkCancel').hidden=mode!=='confirm';$('lkForgot').hidden=mode==='confirm';lkPad();lkDots();$('lock').hidden=false;document.body.style.overflow='hidden';if(mode!=='confirm'&&sec().cred)lkAutoBio()})}
 $('lkCancel').onclick=()=>lkDone(false);
 document.addEventListener('keydown',e=>{if($('lock').hidden)return;if(/^\d$/.test(e.key))lkKey(e.key);else if(e.key==='Backspace'){lkBuf=lkBuf.slice(0,-1);lkDots()}});
 $('lkForgot').onclick=()=>{const b=$('lkForgot');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='¿Borrar los datos de este celular? Toca otra vez';$('lkMsg').textContent='Se borran solo de este celular; tus órdenes siguen en Google y las traes al conectar la nube con tu clave.';setTimeout(()=>{delete b.dataset.arm;b.textContent='¿Olvidaste el PIN?'},6000);return}
  try{localStorage.clear()}catch(e){}try{indexedDB.deleteDatabase('kernelsoft')}catch(e){}location.reload()};
-let hiddenAt=0;document.addEventListener('visibilitychange',()=>{const s=sec();if(!s.hash)return;if(document.hidden){hiddenAt=Date.now();return}const own=window.ksOut&&hiddenAt-window.ksOut<15000&&Date.now()-hiddenAt<600000;window.ksOut=0;if(!own&&hiddenAt&&$('lock').hidden&&Date.now()-hiddenAt>=(+s.after||0)*1000)lockShow('lock')});
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{const s=sec();if(!s.hash)return;if(document.hidden){hiddenAt=Date.now();return}const own=(window.ksOut&&hiddenAt-window.ksOut<15000&&Date.now()-hiddenAt<600000)||Date.now()-(+store.get('ks-sec-ok')||0)<5000;window.ksOut=0;if(!own&&hiddenAt&&$('lock').hidden&&Date.now()-hiddenAt>=(+s.after||0)*1000)lockShow('lock')});
 if(sec().hash)lockShow('lock');
 /* opciones de seguridad */
 async function bioAvail(){try{return!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
@@ -1605,7 +1606,7 @@ $('secPinSave').onclick=async()=>{const a=$('secPin1').value,b=$('secPin2').valu
 $('secChange').onclick=async()=>{optClose();const ok=await lockShow('confirm');$('optSheet').hidden=false;if(ok){$('secPinBox').hidden=false;$('secPin1').value='';$('secPin2').value='';$('secPin1').focus()}};
 $('secAfter').addEventListener('change',()=>{const s=sec();s.after=+$('secAfter').value;secSet(s);toast('Listo')});
 $('secBio').addEventListener('change',async()=>{const s=sec();if(!$('secBio').checked){delete s.cred;secSet(s);toast('Huella desactivada');return}
- try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Kernel Soft'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'kernelsoft',displayName:'Kernel Soft'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+ window.ksOut=Date.now();try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Kernel Soft'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'kernelsoft',displayName:'Kernel Soft'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
   s.cred=b64u(c.rawId);secSet(s);toast('Huella activada')}catch(e){$('secBio').checked=false;toast('No se pudo activar la huella')}});
 /* v8.5 · notificaciones */
 const ntCfg=()=>Object.assign({pay:true,gar:true,sync:true},store.get('ks-nt')||{});
@@ -1651,7 +1652,7 @@ setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange'
   if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
   if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
   if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
-  if(/^Acerca/.test(t))return['Versión 9.0 · Jeisson Andrés V. S.',''];
+  if(/^Acerca/.test(t))return['Versión 9.1 · Jeisson Andrés V. S.',''];
  }catch(e){}return['','']};
  window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
  window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
