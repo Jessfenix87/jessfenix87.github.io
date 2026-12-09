@@ -43,7 +43,7 @@ h1{font-size:clamp(24px,6vw,34px);line-height:1.05;margin:0;text-wrap:balance}
 .badge.sold{background:light-dark(#e3f5f7,#0f2e33);color:light-dark(#0e6b78,#7fd8e3);border:1px solid color-mix(in srgb,var(--teal) 45%,transparent)}.isum .sv b{color:var(--teal)}
 .qty button{border:0;border-radius:0;min-width:40px;min-height:38px;padding:4px 8px;font-size:18px;background:transparent}
 .rpi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--field);margin-top:8px}.rpi .rpn small{display:block;color:var(--mute);font-size:12.5px}.rpi .rpx{min-height:34px;width:34px;padding:0;border:0;background:transparent;color:var(--bad);font-size:20px}.rpi .rpr{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rpi .rpp{width:110px;min-height:38px;padding:6px 10px}.rpi .tot{margin-left:auto;font-weight:700}.rpi.nc .tot{color:var(--teal)}#rpSel:disabled,#rpAdd:disabled{opacity:.55}
-#splash{position:fixed;inset:0;z-index:20;background:#153a7c;display:flex;align-items:center;justify-content:center;transition:opacity .45s}#splash.out{opacity:0;pointer-events:none}
+#splash{position:fixed;inset:0;z-index:60;background:#153a7c;display:flex;align-items:center;justify-content:center;transition:opacity .45s}#splash.out{opacity:0;pointer-events:none}
 .spc{display:flex;flex-direction:column;align-items:center;gap:10px}.sks{position:relative;display:flex;gap:4px;font:700 96px/1 Inter,system-ui,sans-serif;color:#fff;letter-spacing:-2px}
 .sk{opacity:0;transform:translateX(-50px);animation:spIn .5s .2s cubic-bezier(.2,.8,.2,1) forwards}.ss{color:#f0642a;opacity:0;transform:translateX(50px);animation:spIn .5s .35s cubic-bezier(.2,.8,.2,1) forwards}
 .sar{position:absolute;left:-16px;bottom:6px;width:170px;height:9px;background:#f0642a;border-radius:5px;transform-origin:left center;transform:rotate(-28deg) scaleX(0);animation:spSw .45s .8s ease-out forwards}.sah{position:absolute;right:-7px;top:-8px;border-left:18px solid #f0642a;border-top:12px solid transparent;border-bottom:12px solid transparent}
@@ -627,7 +627,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   </section>
   
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.1</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.2</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -1586,7 +1586,7 @@ function lkPad(){const bio=!!sec().cred;$('lkPad').innerHTML=[1,2,3,4,5,6,7,8,9]
 async function lkKey(n){if(Date.now()<lkUntil){$('lkMsg').textContent=`Espera ${Math.ceil((lkUntil-Date.now())/1000)} s`;return}const s=sec();if(lkBuf.length>=(s.len||4))return;lkBuf+=n;lkDots();if(lkBuf.length<(s.len||4))return;
  const ok=(await hashPin(lkBuf,s.salt))===s.hash;lkBuf='';if(ok){lkFails=0;lkUntil=0;store.set('ks-lkf',null);store.set('ks-lkr',0);lkDone(true)}else{lkFails++;let wt=0;if(lkFails>=5){const r=(+store.get('ks-lkr')||0)+1;store.set('ks-lkr',r);wt=[30,120,300][Math.min(r,3)-1];lkUntil=Date.now()+wt*1000;lkFails=0}store.set('ks-lkf',{f:lkFails,u:lkUntil});$('lkMsg').textContent=wt?`Demasiados intentos. Espera ${wt>=60?wt/60+' minuto'+(wt>60?'s':''):wt+' segundos'}.`:'PIN incorrecto';navigator.vibrate&&navigator.vibrate(120);lkDots()}}
 let lkBioBusy=false;async function lkBio(){const s=sec();if(!s.cred||lkBioBusy||$('lock').hidden)return;lkBioBusy=true;window.ksOut=Date.now();try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64u(s.cred)}],userVerification:'required',timeout:60000}});lkBioBusy=false;lkDone(true)}catch(e){lkBioBusy=false;if(!$('lock').hidden)$('lkMsg').textContent='No se reconoció la huella; usa el PIN'}}
-function lkAutoBio(){const go=()=>{if(!$('lock').hidden&&document.visibilityState==='visible')setTimeout(lkBio,500)};if(document.visibilityState==='visible'&&document.hasFocus())go();else{const f=()=>{if(document.visibilityState!=='visible')return;document.removeEventListener('visibilitychange',f);window.removeEventListener('focus',f);go()};document.addEventListener('visibilitychange',f);window.addEventListener('focus',f)}}
+function lkAutoBio(){const go=()=>{if(document.getElementById('splash')){setTimeout(go,250);return}if(!$('lock').hidden&&document.visibilityState==='visible')setTimeout(lkBio,400)};if(document.visibilityState==='visible'&&document.hasFocus())go();else{const f=()=>{if(document.visibilityState!=='visible')return;document.removeEventListener('visibilitychange',f);window.removeEventListener('focus',f);go()};document.addEventListener('visibilitychange',f);window.addEventListener('focus',f)}}
 function lkDone(ok){$('lock').hidden=true;document.body.style.overflow='';const r=lkRes;lkRes=null;if(ok)store.set('ks-sec-ok',Date.now());if(r)r(ok)}
 function lockShow(mode){return new Promise(res=>{lkRes=res;lkBuf='';$('lkMsg').textContent='';$('lkT').textContent=mode==='confirm'?'Confirma con tu PIN':'Ingresa tu PIN';$('lkCancel').hidden=mode!=='confirm';$('lkForgot').hidden=mode==='confirm';lkPad();lkDots();$('lock').hidden=false;document.body.style.overflow='hidden';if(mode!=='confirm'&&sec().cred)lkAutoBio()})}
 $('lkCancel').onclick=()=>lkDone(false);
@@ -1652,7 +1652,7 @@ setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange'
   if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
   if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
   if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
-  if(/^Acerca/.test(t))return['Versión 9.1 · Jeisson Andrés V. S.',''];
+  if(/^Acerca/.test(t))return['Versión 9.2 · Jeisson Andrés V. S.',''];
  }catch(e){}return['','']};
  window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
  window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
