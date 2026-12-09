@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ks-ver" content="95">
 <title>Kernel Soft · Órdenes</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#153a7c">
@@ -628,7 +629,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   </section>
   
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.4</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.5</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -649,10 +650,34 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" onerror="var s=document.createElement('script');s.src='jspdf.umd.min.js';document.head.appendChild(s)"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
+/* v9.5 · capa del APK (Capacitor). En el navegador no hace nada. */
+const APPVER=95,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
+const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+if(NATIVE){document.documentElement.classList.add('native');
+ /* compartir archivos: se guardan un momento en la caché y se abre el menú de Android */
+ const tmp=async f=>{const p='share/'+(f.name||'archivo').replace(/[\\/:*?"<>|]+/g,'_');await KN.Filesystem.writeFile({path:p,data:await b64of(f),directory:'CACHE',recursive:true});return(await KN.Filesystem.getUri({path:p,directory:'CACHE'})).uri};
+ navigator.canShare=()=>true;
+ navigator.share=async d=>{d=d||{};const files=[];for(const f of d.files||[])files.push(await tmp(f));try{await KN.Share.share({title:d.title,text:d.text,url:d.url,files:files.length?files:undefined,dialogTitle:'Compartir'})}catch(e){if(/cancel/i.test(String(e&&e.message)))throw new DOMException('Cancelado','AbortError');throw e}};
+ /* huella del teléfono (en vez de la del navegador) */
+ const bioOk=async()=>{try{return!!(await KN.NativeBiometric.isAvailable({useFallback:false})).isAvailable}catch(e){return false}};
+ const bioAsk=()=>KN.NativeBiometric.verifyIdentity({title:'Kernel Soft',subtitle:'Desbloquear la app',negativeButtonText:'Usar PIN',maxAttempts:5});
+ window.PublicKeyCredential={isUserVerifyingPlatformAuthenticatorAvailable:bioOk};
+ try{Object.defineProperty(navigator,'credentials',{configurable:true,value:{create:async()=>{await bioAsk();return{rawId:new Uint8Array([107,115]).buffer}},get:async()=>{await bioAsk();return{}}}})}catch(e){}
+ /* notificaciones del teléfono */
+ const N={permission:'default',requestPermission:async()=>{try{const r=await KN.LocalNotifications.requestPermissions();N.permission=r.display==='granted'?'granted':r.display==='denied'?'denied':'default'}catch(e){}return N.permission}};
+ window.Notification=N;KSN.ntReady=KN.LocalNotifications.checkPermissions().then(r=>{N.permission=r.display==='granted'?'granted':r.display==='denied'?'denied':'default'}).catch(()=>{});
+ KSN.notify=(title,body,tag)=>{let h=0;for(const c of String(tag||title))h=(h*31+c.charCodeAt(0))|0;return KN.LocalNotifications.schedule({notifications:[{id:Math.abs(h)%2000000000||1,title,body,smallIcon:'ic_stat_ks',iconColor:'#153a7c'}]})};
+ /* enlaces externos (WhatsApp, Maps…): los abre Android */
+ window.open=u=>{if(u)location.href=String(u);return{closed:false,close(){}}};
+ /* guardar archivos: Documentos › Kernel Soft; si no se puede, menú de compartir */
+ KSN.dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]),name=String(filename).replace(/[\\/:*?"<>|]+/g,'_');
+  try{await KN.Filesystem.writeFile({path:'Kernel Soft/'+name,data:await b64of(b),directory:'DOCUMENTS',recursive:true});setTimeout(()=>toast('Guardado en Documentos › Kernel Soft'),1800);return}catch(e){}
+  try{await navigator.share({files:[new File([b],name,{type:b.type||'application/octet-stream'})]})}catch(e){const x=new Error('x');x.code=e&&e.name==='AbortError'?'declined':'fail';throw x}}};
+}
 const SKUS=[
  ['SER-SOP-LIN-001','Soporte en línea','Atención remota vía chat, correo o videollamada.'],
  ['SER-SOP-REP-002','Reparaciones','Reparación de equipos, periféricos o software dañado.'],
@@ -815,7 +840,7 @@ $('qrFile').addEventListener('change',async e=>{const p=curPay(),f=e.target.file
   else{const s=await loadImg(f);const cv=document.createElement('canvas');cv.width=s.w;cv.height=s.h;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(s.img,0,0);s.done();u=cv.toDataURL('image/png')}
   orderQr=u;saveMedia();const prev=p.qr;p.qr=u;if(!store.set('ks-pay',pays)){p.qr=prev}syncPay();toast('QR guardado en esta orden (calidad original)')}catch(err){toast('No se pudo leer la imagen. Prueba con JPG o PNG.')}});
 $('qrDel').onclick=()=>{orderQr='';saveMedia();syncPay();toast('QR quitado solo de esta orden')};
-let dl=null;(async()=>{try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){dl=null}})();
+let dl=null;(async()=>{try{dl=NATIVE?KSN.dl:window.claude?await window.claude.use('downloads'):null}catch(e){dl=null}})();
 const dataBlob=u=>{const[h,b]=u.split(',');const bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:h.slice(5,h.indexOf(';'))})};
 async function save(filename,data){if(!dl){try{const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/.test(filename)?'text/csv;charset=utf-8':/\.json$/.test(filename)?'application/json':'application/octet-stream'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return true}catch(e){toast('No se pudo descargar');return false}}
  try{await dl.save({filename,data});return true}catch(e){const c=e&&e.code;toast(c==='declined'?'Descarga cancelada':c==='host_unavailable'?'Esta app no guarda archivos; ábrela en el navegador.':c==='rate_limited'?'Espera un momento e intenta de nuevo':'No se pudo descargar');return false}}
@@ -1517,7 +1542,7 @@ $('nubeTraer').onclick=()=>traerNube(true);
 $('nubeSalir').onclick=()=>{const b=$('nubeSalir');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='¿Desconectar este celular?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Desconectar este celular'},3500);return}localStorage.removeItem('ks-nube-clave');cola=[];store.set('ks-cola',cola);$('nubeClave').value='';pintarNube();toast('Celular desconectado de la nube (tus datos siguen en Google)')};
 pintarNube();setTimeout(()=>traerNube(false),1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&nube.on())enviarCola()});
 /* PWA: funciona sin internet una vez abierta */
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!NATIVE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* v8.2 · animación de apertura (se salta al tocar) */
 {const sp=$('splash');let gone=false,t=0,started=false;const out=()=>{if(gone)return;gone=true;clearTimeout(t);sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.addEventListener('pointerdown',out);
@@ -1602,7 +1627,7 @@ let hiddenAt=0;document.addEventListener('visibilitychange',()=>{const s=sec();i
 if(sec().hash)lockShow('lock');
 /* opciones de seguridad */
 async function bioAvail(){try{return!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
-async function secPaint(){const s=sec(),on=!!s.hash;$('secPinOn').checked=on;$('secMore').hidden=!on;$('secPinBox').hidden=true;$('secBio').checked=!!s.cred;$('secAfter').value=String(s.after||0);const av=await bioAvail();$('secBio').disabled=!av;$('secBioHint').textContent=av?'Usa el lector de huella o el reconocimiento facial del teléfono. El PIN sigue sirviendo.':'Este teléfono o navegador no ofrece huella para páginas web. Puede funcionar al instalar el APK.'}
+async function secPaint(){const s=sec(),on=!!s.hash;$('secPinOn').checked=on;$('secMore').hidden=!on;$('secPinBox').hidden=true;$('secBio').checked=!!s.cred;$('secAfter').value=String(s.after||0);const av=await bioAvail();$('secBio').disabled=!av;$('secBioHint').textContent=av?'Usa el lector de huella o el reconocimiento facial del teléfono. El PIN sigue sirviendo.':(NATIVE?'Este teléfono no tiene huella o rostro registrados. Actívalos en Ajustes del teléfono → Seguridad.':'Este teléfono o navegador no ofrece huella para páginas web. Puede funcionar al instalar el APK.')}
 $('secPinOn').addEventListener('change',async()=>{const s=sec();if($('secPinOn').checked&&!s.hash){$('secPinBox').hidden=false;$('secPin1').value='';$('secPin2').value='';$('secPin1').focus();return}
  if(!$('secPinOn').checked&&s.hash){$('secPinOn').checked=true;optClose();const ok=await lockShow('confirm');$('optSheet').hidden=false;if(ok){secSet({});toast('Bloqueo con PIN quitado')}secPaint()}});
 $('secPinCancel').onclick=()=>{$('secPinBox').hidden=true;if(!sec().hash)$('secPinOn').checked=false};
@@ -1615,11 +1640,11 @@ $('secBio').addEventListener('change',async()=>{const s=sec();if(!$('secBio').ch
   s.cred=b64u(c.rawId);secSet(s);toast('Huella activada')}catch(e){$('secBio').checked=false;toast('No se pudo activar la huella')}});
 /* v8.5 · notificaciones */
 const ntCfg=()=>Object.assign({pay:true,gar:true,sync:true},store.get('ks-nt')||{});
-function ntPaint(){const p=window.Notification?Notification.permission:'na',c=ntCfg();$('ntEst').textContent=p==='granted'?'✅ Permiso concedido.':p==='denied'?'🔕 Bloqueadas. Para activarlas: en Chrome, toca el candado junto a la dirección → Permisos → Notificaciones → Permitir.':p==='na'?'Este navegador no permite notificaciones.':'Todavía no has dado permiso.';
+function ntPaint(){const p=window.Notification?Notification.permission:'na',c=ntCfg();$('ntEst').textContent=p==='granted'?'✅ Permiso concedido.':p==='denied'?(NATIVE?'🔕 Bloqueadas. Para activarlas: Ajustes del teléfono → Apps → Kernel Soft → Notificaciones → Permitir.':'🔕 Bloqueadas. Para activarlas: en Chrome, toca el candado junto a la dirección → Permisos → Notificaciones → Permitir.'):p==='na'?'Este navegador no permite notificaciones.':'Todavía no has dado permiso.';
  $('ntAsk').hidden=p!=='default';[['ntPay','pay'],['ntGar','gar'],['ntSync','sync']].forEach(([id,k])=>{$(id).checked=!!c[k];$(id).disabled=p!=='granted'});$('ntTest').hidden=p!=='granted'}
 $('ntAsk').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}ntPaint();if(Notification.permission==='granted')ntCheck(true)};
 [['ntPay','pay'],['ntGar','gar'],['ntSync','sync']].forEach(([id,k])=>$(id).addEventListener('change',()=>{const c=ntCfg();c[k]=$(id).checked;store.set('ks-nt',c)}));
-async function ntShow(title,body,tag){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body,tag,badge:'badge-96.png'};if(reg)await reg.showNotification(title,o);else new Notification(title,o)}catch(e){}}
+async function ntShow(title,body,tag){try{if(NATIVE){await KSN.notify(title,body,tag);return}const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body,tag,badge:'badge-96.png'};if(reg)await reg.showNotification(title,o);else new Notification(title,o)}catch(e){}}
 $('ntTest').onclick=()=>ntShow('Kernel Soft','Así se verán tus avisos.','prueba');
 function ntCheck(force){if(!window.Notification||Notification.permission!=='granted')return;const c=ntCfg(),hoy=iso(today()),once=k=>{if(!force&&store.get('ks-nt-'+k)===hoy)return false;store.set('ks-nt-'+k,hoy);return true};
  const dia=d=>{const t=d.toLocaleDateString('es-CO',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)},
@@ -1657,7 +1682,7 @@ setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange'
   if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
   if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
   if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
-  if(/^Acerca/.test(t))return['Versión 9.4 · Jeisson Andrés V. S.',''];
+  if(/^Acerca/.test(t))return['Versión 9.5 · Jeisson Andrés V. S.',''];
  }catch(e){}return['','']};
  window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
  window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
@@ -1761,6 +1786,27 @@ pcRender();
 load();{const nums=new Set(orders.map(o=>o.num));let ch=0;dirList.forEach(r=>{if(r.orden&&!nums.has(r.orden)&&r.orden!==$('num').value){Object.assign(r,{orden:'',servicio:'',entrega:'',vence:''});ch++}});if(ch)store.set('ks-remotos',dirList)}lastC=$('cNombre').value;if(!$('rNombre').value)$('rNombre').value=lastC;renderPhotos();renderDir();renderReg();showEdit();bkCheck();
 applyOpts();{const t=localTel($('cTel').value);if(t!==$('cTel').value){$('cTel').value=t;saveDraft()}}addIcons();
 idb.get('__draft').then(m=>{if(m)applyMedia(m)}).catch(()=>{}).finally(()=>{mediaReady=true});$('nextNum').value=store.get('ks-next')||1;showTab(store.get('ks-tab')||'orden');
+
+/* v9.5 · APK: botón Atrás, avisos y actualizaciones automáticas */
+if(NATIVE){
+ const vis=id=>{const e=$(id);return!!e&&!e.hidden};
+ KSN.back=()=>{if(vis('lock'))return false;
+  if(!cm.hidden){closeCombo();return true}if(!sgm.hidden){sgClose();return true}if(vis('viewer')){closeViewer();return true}
+  for(const id of['pvSheet','valSheet','clrSheet']){if(vis(id)){$(id).hidden=true;return true}}if(vis('waSheet')){closeWa();return true}
+  if(vis('optSheet')){if(vis('optBack'))optHome(true);else optClose();return true}return false};
+ try{KN.App.addListener('backButton',()=>{if(!KSN.back())KN.App.minimizeApp()})}catch(e){}
+ KSN.ntReady&&KSN.ntReady.then(()=>{try{ntPaint()}catch(e){}});
+ /* actualizaciones: se baja la versión nueva de la página en segundo plano y se usa al volver a abrir la app */
+ const SITE='https://jessfenix87.github.io/';
+ KSN.update=async(now)=>{try{if(!navigator.onLine)return;const r=await fetch(SITE+'index.html?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const html=await r.text();const m=html.match(/<meta name="ks-ver" content="(\d+)">/);const v=m?+m[1]:0;
+   if(v<=APPVER||(+store.get('ks-upd-v')||0)>=v)return;const dir='web/'+v;
+   await KN.Filesystem.writeFile({path:dir+'/index.html',data:html,directory:'DATA',encoding:'utf8',recursive:true});
+   const j=await fetch(SITE+'jspdf.umd.min.js',{cache:'no-store'});if(j.ok)await KN.Filesystem.writeFile({path:dir+'/jspdf.umd.min.js',data:await j.text(),directory:'DATA',encoding:'utf8',recursive:true});
+   const uri=(await KN.Filesystem.getUri({path:dir,directory:'DATA'})).uri;store.set('ks-upd-p',uri.replace(/^file:\/\//,''));store.set('ks-upd-v',v);
+   toast('Versión '+(v/10).toFixed(1)+' descargada: se aplica al volver a abrir la app')}catch(e){}};
+ /* al abrir: si hay una versión descargada más nueva que esta, se usa (la app se recarga una vez) */
+ {const v=+store.get('ks-upd-v')||0,p=store.get('ks-upd-p');if(v>APPVER&&p){KN.WebView.setServerBasePath({path:p}).then(()=>KN.WebView.persistServerBasePath()).catch(()=>{})}else setTimeout(()=>KSN.update(),8000)}
+}
 }
 </script>
 </body>
