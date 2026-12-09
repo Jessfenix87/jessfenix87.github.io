@@ -1,8 +1,0 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "co.kernelsoft.ordenes",
-    "sha256_cert_fingerprints": ["68:BB:17:43:08:0C:02:11:FC:05:D7:44:E9:9E:5D:E8:59:48:98:E2:F0:D8:80:28:D3:60:3F:6B:EC:1E:1A:57"]
-  }
-}]

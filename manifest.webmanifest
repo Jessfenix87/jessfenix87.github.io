@@ -1,5 +1,4 @@
 {
-  "id": "./",
   "name": "Kernel Soft · Órdenes de servicio",
   "short_name": "Kernel Soft",
   "description": "Órdenes de servicio técnico de Kernel Soft",
@@ -35,10 +34,5 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "categories": [
-    "business",
-    "productivity",
-    "utilities"
   ]
 }
