@@ -58,7 +58,7 @@ h1{font-size:clamp(24px,6vw,34px);line-height:1.05;margin:0;text-wrap:balance}
 .lkb{width:100%;max-width:330px;display:grid;justify-items:center;gap:14px}.lklogo{font:700 54px/1 Inter,system-ui,sans-serif;letter-spacing:-1px}.lklogo span+span{color:#f0642a}
 #lock h2{margin:0;font-size:19px;font-weight:600}.lkdots{display:flex;gap:12px;min-height:16px}.lkdots i{width:14px;height:14px;border-radius:50%;border:2px solid #fff}.lkdots i.on{background:#fff}
 .lkmsg{min-height:20px;margin:0;font-size:14px;color:#ffd2c2;text-align:center}.lkpad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
-.lkpad button{height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;font-weight:500;padding:0}.lkpad button:active{background:rgba(255,255,255,.28)}.lkpad .ic{margin:0;width:30px;height:30px}.lkpad .x{background:transparent}
+.lkpad button{height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;font-weight:500;padding:0}.lkpad button{-webkit-tap-highlight-color:transparent;transition:background .12s,transform .12s;outline:none}.lkpad button:active{background:rgba(255,255,255,.32);transform:scale(.92)}.lkpad button:focus-visible{box-shadow:0 0 0 3px rgba(255,255,255,.55)}.lkpad .x:active{background:rgba(255,255,255,.12)}#lock a,#lock button{-webkit-tap-highlight-color:transparent}.lkpad .ic{margin:0;width:30px;height:30px}.lkpad .x{background:transparent}
 .lkfoot{display:flex;gap:18px}.lklink{background:transparent;border:0;color:#c9d6f2;font-size:14px;min-height:40px;text-decoration:underline}
 .spill{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff}.spill.bad{background:#b42318}.spill.pend{background:#f0642a}
 .dzbtn{width:100%;border:1.5px dashed var(--bad);color:var(--bad);background:transparent}.danger{background:var(--bad);border-color:var(--bad);color:#fff}.danger:disabled{opacity:.45;cursor:not-allowed}
@@ -628,7 +628,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   </section>
   
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.3</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.4</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -1657,7 +1657,7 @@ setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange'
   if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
   if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
   if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
-  if(/^Acerca/.test(t))return['Versión 9.3 · Jeisson Andrés V. S.',''];
+  if(/^Acerca/.test(t))return['Versión 9.4 · Jeisson Andrés V. S.',''];
  }catch(e){}return['','']};
  window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
  window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
