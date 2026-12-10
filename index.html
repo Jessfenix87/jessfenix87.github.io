@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ks-ver" content="96">
+<meta name="ks-ver" content="97">
 <title>Kernel Soft · Órdenes</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#153a7c">
@@ -162,7 +162,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--navy2);min-height:32p
 #btnPdf{background:light-dark(#153a7c,#2f5fb8);color:#fff}
 .bar #btnWa{background:light-dark(#1f7f8c,#1f8a99);color:#fff;text-shadow:none}
 #btnNew{background:light-dark(#e1e8f6,#22345a);color:light-dark(#153a7c,#dbe5fb)}
-.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .sheet{position:fixed;inset:0;z-index:7;background:rgba(8,14,28,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -183,7 +183,7 @@ select#pEstado.paid{background:var(--okbg);border:2px solid var(--ok);color:var(
 .telacts{display:flex;gap:6px;margin-top:6px}.telacts[hidden]{display:none}.telacts a{flex:1 1 0;min-height:38px;font-size:13px;padding:6px 8px;border-radius:999px;white-space:nowrap}.telacts a .ic{width:17px;height:17px;margin-inline-end:4px}
 .shr{display:flex;gap:6px;margin-top:8px}.shr>*{flex:1 1 0;padding:8px 3px;font-size:13px;min-height:42px;white-space:nowrap}.shr .ic{width:16px;height:16px;margin-inline-end:3px}
 .subh{margin:18px 0 0;font-size:15px;color:var(--navy2)}
-.viewer{position:fixed;inset:0;z-index:8;background:#05080f;display:flex;flex-direction:column;color:#fff}
+#vDl.done{background:#1f8f4e;border-color:#1f8f4e;color:#fff}.viewer{position:fixed;inset:0;z-index:8;background:#05080f;display:flex;flex-direction:column;color:#fff}
 .vtop,.vbar{display:flex;align-items:center;gap:8px;padding:10px 12px}.vtop{padding-top:calc(10px + env(safe-area-inset-top))}.vtop span{flex:1;font-size:14px;line-height:1.3}
 .vbar{justify-content:center;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.vbar span{min-width:56px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
 .viewer button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25);min-width:48px;font-size:18px}.viewer #vClose{font-size:15px}
@@ -631,7 +631,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   </section>
   
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.6</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.7</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -657,7 +657,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 {
 const $=id=>document.getElementById(id);
 /* v9.5 · capa del APK (Capacitor). En el navegador no hace nada. */
-const APPVER=96,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
+const APPVER=97,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
 const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 if(NATIVE){document.documentElement.classList.add('native');
  /* compartir archivos: se guardan un momento en la caché y se abre el menú de Android */
@@ -960,10 +960,11 @@ $('wmOn').checked=store.get('ks-wm')!==false;$('wmDir').checked=store.get('ks-wm
 /* visor de fotos con zoom */
 let vi=0,vs=1,vx=0,vy=0,pinch=null,pan=null,lastTap=0,swipe=null;const ptrs=new Map();
 function vApply(){vs=Math.min(5,Math.max(1,vs));if(vs===1){vx=0;vy=0}$('vImg').style.transform=`translate(${vx}px,${vy}px) scale(${vs})`;$('vZoom').textContent=Math.round(vs*100)+'%'}
-function openViewer(i){if(!photos.length)return;vi=(i+photos.length)%photos.length;const p=photos[vi];$('vImg').src=p.src;$('vImg').alt='Foto '+(vi+1);$('vCap').textContent=`${p.kind==='ent'?'Entrega':p.kind==='gar'?'Garantía':p.kind==='fal'?'Falla':'Recibido'} · foto ${vi+1} de ${photos.length}${p.cap?' · '+p.cap:''}`;vs=1;vApply();$('vPrev').hidden=$('vNext').hidden=photos.length<2;$('viewer').hidden=false;$('vClose').focus()}
+function openViewer(i){if(!photos.length)return;vi=(i+photos.length)%photos.length;const p=photos[vi];$('vImg').src=p.src;$('vImg').alt='Foto '+(vi+1);$('vCap').textContent=`${p.kind==='ent'?'Entrega':p.kind==='gar'?'Garantía':p.kind==='fal'?'Falla':'Recibido'} · foto ${vi+1} de ${photos.length}${p.cap?' · '+p.cap:''}`;vs=1;vApply();$('vPrev').hidden=$('vNext').hidden=photos.length<2;vDlPaint();$('viewer').hidden=false;$('vClose').focus()}
 const closeViewer=()=>{$('viewer').hidden=true;ptrs.clear();pinch=pan=null};
 $('vClose').onclick=closeViewer;$('vPrev').onclick=()=>openViewer(vi-1);$('vNext').onclick=()=>openViewer(vi+1);
-$('vDl').onclick=async()=>{const p=photos[vi];if(!p)return;const n=photos.filter((x,i)=>i<=vi&&(x.kind||'rec')===(p.kind||'rec')).length;const name=`${$('num').value} ${p.kind==='ent'?'entrega':p.kind==='gar'?'garantía':p.kind==='fal'?'falla':'recibido'} foto ${n}.jpg`;if(await save(name,dataBlob(p.src)))toast('Foto descargada: '+name)};
+$('vDl').onclick=async()=>{const p=photos[vi];if(!p)return;const n=photos.filter((x,i)=>i<=vi&&(x.kind||'rec')===(p.kind||'rec')).length;const name=`${$('num').value} ${p.kind==='ent'?'entrega':p.kind==='gar'?'garantía':p.kind==='fal'?'falla':'recibido'} foto ${n}.jpg`;if(await save(name,dataBlob(p.src))){p.dlAt=Date.now();saveMedia();vDlPaint();toast('✅ Foto descargada en '+(NATIVE?'Documentos › Kernel Soft':'Descargas')+': '+name)}};
+function vDlPaint(){const p=photos[vi],b=$('vDl');if(!p||!b)return;const d=p.dlAt?new Date(p.dlAt):null;b.classList.toggle('done',!!d);b.innerHTML=d?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Descargada':'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4"/><path d="M5 19h14"/></svg>Descargar';b.setAttribute('aria-label',d?'Foto ya descargada el '+d.toLocaleString('es-CO')+'. Tocar para descargar de nuevo':'Descargar foto');b.title=d?'Descargada el '+d.toLocaleString('es-CO',{day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'})+' · toca para descargar de nuevo':''}
 $('vIn').onclick=()=>{vs*=1.5;vApply()};$('vOut').onclick=()=>{vs/=1.5;vApply()};
 const st=$('vStage'),dist=()=>{const[a,b]=[...ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
 st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -1695,7 +1696,7 @@ setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange'
   if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
   if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
   if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
-  if(/^Acerca/.test(t))return['Versión 9.6 · Jeisson Andrés V. S.',''];
+  if(/^Acerca/.test(t))return['Versión 9.7 · Jeisson Andrés V. S.',''];
  }catch(e){}return['','']};
  window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
  window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
