@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ks-ver" content="97">
+<meta name="ks-ver" content="98"><meta name="ks-build" content="0">
 <title>Kernel Soft · Órdenes</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#153a7c">
@@ -631,7 +631,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   </section>
   
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.7</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.8</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -657,7 +657,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 {
 const $=id=>document.getElementById(id);
 /* v9.5 · capa del APK (Capacitor). En el navegador no hace nada. */
-const APPVER=97,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
+const APPVER=98,APPBUILD=0,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
 const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 if(NATIVE){document.documentElement.classList.add('native');
  /* compartir archivos: se guardan un momento en la caché y se abre el menú de Android */
@@ -672,7 +672,9 @@ if(NATIVE){document.documentElement.classList.add('native');
  /* notificaciones del teléfono */
  const N={permission:'default',requestPermission:async()=>{try{const r=await KN.LocalNotifications.requestPermissions();N.permission=r.display==='granted'?'granted':r.display==='denied'?'denied':'default'}catch(e){}return N.permission}};
  window.Notification=N;KSN.ntReady=KN.LocalNotifications.checkPermissions().then(r=>{N.permission=r.display==='granted'?'granted':r.display==='denied'?'denied':'default'}).catch(()=>{});
- KSN.notify=(title,body,tag)=>{let h=0;for(const c of String(tag||title))h=(h*31+c.charCodeAt(0))|0;return KN.LocalNotifications.schedule({notifications:[{id:Math.abs(h)%2000000000||1,title,body,smallIcon:'ic_stat_ks',iconColor:'#153a7c'}]})};
+ /* canal propio con sonido y vibración (importancia alta: suena y se asoma arriba) */
+ KSN.chan=KN.LocalNotifications.createChannel({id:'ks-avisos',name:'Avisos de Kernel Soft',description:'Pagos pendientes, garantías y nube',importance:4,visibility:1,vibration:true,lights:true,lightColor:'#F28C28'}).catch(()=>{});
+ KSN.notify=async(title,body,tag)=>{await KSN.chan;let h=0;for(const c of String(tag||title))h=(h*31+c.charCodeAt(0))|0;const id=tag==='prueba'?(Date.now()%1000000)+1:Math.abs(h)%2000000000||1;return KN.LocalNotifications.schedule({notifications:[{id,title,body,channelId:'ks-avisos',smallIcon:'ic_stat_ks',iconColor:'#153a7c'}]})};
  /* enlaces externos (WhatsApp, Maps…): los abre Android */
  window.open=u=>{if(u)location.href=String(u);return{closed:false,close(){}}};
  /* guardar archivos: Documentos › Kernel Soft; si no se puede, menú de compartir */
@@ -1658,7 +1660,7 @@ function ntPaint(){const p=window.Notification?Notification.permission:'na',c=nt
  $('ntAsk').hidden=p!=='default';[['ntPay','pay'],['ntGar','gar'],['ntSync','sync']].forEach(([id,k])=>{$(id).checked=!!c[k];$(id).disabled=p!=='granted'});$('ntTest').hidden=p!=='granted'}
 $('ntAsk').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}ntPaint();if(Notification.permission==='granted')ntCheck(true)};
 [['ntPay','pay'],['ntGar','gar'],['ntSync','sync']].forEach(([id,k])=>$(id).addEventListener('change',()=>{const c=ntCfg();c[k]=$(id).checked;store.set('ks-nt',c)}));
-async function ntShow(title,body,tag){try{if(NATIVE){await KSN.notify(title,body,tag);return}const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body,tag,badge:'badge-96.png'};if(reg)await reg.showNotification(title,o);else new Notification(title,o)}catch(e){}}
+async function ntShow(title,body,tag){try{if(NATIVE){await KSN.notify(title,body,tag);return}const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body,tag,badge:'badge-96.png',silent:false,vibrate:[200,100,200]};if(tag)o.renotify=true;if(reg)await reg.showNotification(title,o);else new Notification(title,o)}catch(e){}}
 $('ntTest').onclick=()=>ntShow('Kernel Soft','Así se verán tus avisos.','prueba');
 function ntCheck(force){if(!window.Notification||Notification.permission!=='granted')return;const c=ntCfg(),hoy=iso(today()),once=k=>{if(!force&&store.get('ks-nt-'+k)===hoy)return false;store.set('ks-nt-'+k,hoy);return true};
  const dia=d=>{const t=d.toLocaleDateString('es-CO',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)},
@@ -1696,7 +1698,7 @@ setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange'
   if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
   if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
   if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
-  if(/^Acerca/.test(t))return['Versión 9.7 · Jeisson Andrés V. S.',''];
+  if(/^Acerca/.test(t))return['Versión 9.8 · Jeisson Andrés V. S.',''];
  }catch(e){}return['','']};
  window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
  window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
@@ -1812,14 +1814,14 @@ if(NATIVE){
  KSN.ntReady&&KSN.ntReady.then(()=>{try{ntPaint()}catch(e){}});
  /* actualizaciones: se baja la versión nueva de la página en segundo plano y se usa al volver a abrir la app */
  const SITE='https://jessfenix87.github.io/';
- KSN.update=async(now)=>{try{if(!navigator.onLine)return;const r=await fetch(SITE+'index.html?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const html=await r.text();const m=html.match(/<meta name="ks-ver" content="(\d+)">/);const v=m?+m[1]:0;
-   if(v<=APPVER||(+store.get('ks-upd-v')||0)>=v)return;const dir='web/'+v;
+ KSN.update=async(now)=>{try{if(!navigator.onLine)return;const r=await fetch(SITE+'index.html?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const html=await r.text();const m=html.match(/<meta name="ks-ver" content="(\d+)">/),mb=html.match(/<meta name="ks-build" content="(\d+)">/);const v=m?+m[1]:0,bd=mb?+mb[1]:0,sc=v*100+bd;
+   if(sc<=APPVER*100+APPBUILD||(+store.get('ks-upd-s')||0)>=sc)return;const dir='web/'+v+'-'+bd;
    await KN.Filesystem.writeFile({path:dir+'/index.html',data:html,directory:'DATA',encoding:'utf8',recursive:true});
    const j=await fetch(SITE+'jspdf.umd.min.js',{cache:'no-store'});if(j.ok)await KN.Filesystem.writeFile({path:dir+'/jspdf.umd.min.js',data:await j.text(),directory:'DATA',encoding:'utf8',recursive:true});
-   const uri=(await KN.Filesystem.getUri({path:dir,directory:'DATA'})).uri;store.set('ks-upd-p',uri.replace(/^file:\/\//,''));store.set('ks-upd-v',v);
+   const uri=(await KN.Filesystem.getUri({path:dir,directory:'DATA'})).uri;store.set('ks-upd-p',uri.replace(/^file:\/\//,''));store.set('ks-upd-v',v);store.set('ks-upd-s',sc);
    toast('Versión '+(v/10).toFixed(1)+' descargada: se aplica al volver a abrir la app')}catch(e){}};
  /* al abrir: si hay una versión descargada más nueva que esta, se usa (la app se recarga una vez) */
- {const v=+store.get('ks-upd-v')||0,p=store.get('ks-upd-p');if(v>APPVER&&p){KN.WebView.setServerBasePath({path:p}).then(()=>KN.WebView.persistServerBasePath()).catch(()=>{})}else setTimeout(()=>KSN.update(),8000)}
+ {const v=+store.get('ks-upd-s')||(+store.get('ks-upd-v')||0)*100,p=store.get('ks-upd-p');if(v>APPVER*100+APPBUILD&&p){KN.WebView.setServerBasePath({path:p}).then(()=>KN.WebView.persistServerBasePath()).catch(()=>{})}else setTimeout(()=>KSN.update(),8000)}
 }
 }
 </script>
