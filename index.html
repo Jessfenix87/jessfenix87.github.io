@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ks-ver" content="95">
+<meta name="ks-ver" content="96">
 <title>Kernel Soft · Órdenes</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#153a7c">
@@ -329,7 +329,9 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   <section class="card">
     <h2>Recibo de ingreso</h2>
     <p class="hint" style="margin:0">Envíalo apenas recibas el equipo: es la constancia que pide el art. 18 de la Ley 1480 (fecha, datos del cliente y del equipo, servicio, valor, abono, fecha estimada y garantía), con el estado físico y las fotos de recibido.</p>
-    <div class="steps" style="margin-top:10px"><button type="button" class="wa shbtn" id="ingShare" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Enviar PDF y mensaje (WhatsApp…)</button><button type="button" id="ingDl" class="primary"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M12 10v7m-3-3 3 3 3-3"/></svg>1. Descargar recibo de ingreso</button><a class="btn wa" id="ingWa" href="#" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg>2. Abrir chat de WhatsApp</a></div>
+    <div style="margin-top:10px"><label for="ingNum">Enviar al número</label><input id="ingNum" inputmode="tel" autocomplete="off" placeholder="300 123 4567"><p class="hint">Viene el del cliente. Si el equipo lo trajo otra persona, escribe su número.</p></div>
+    <button type="button" class="wa" id="ingSend" style="width:100%;margin-top:10px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg>Enviar recibo por WhatsApp</button><p class="hint" id="ingSendHint">Abre el chat de ese número con el mensaje y el enlace del recibo en PDF.</p>
+    <div class="steps" style="margin-top:6px"><button type="button" class="shbtn" id="ingShare" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Compartir el PDF con otra app</button><button type="button" id="ingDl" class="primary"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M12 10v7m-3-3 3 3 3-3"/></svg>1. Descargar recibo de ingreso</button><a class="btn wa" id="ingWa" href="#" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg>2. Abrir chat de WhatsApp</a></div>
     <p class="hint" id="ingHint">En el chat: clip 📎 → Documento → elige el recibo en Descargas.</p>
   </section>
 
@@ -629,7 +631,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   </section>
   
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.5</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.6</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -655,7 +657,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 {
 const $=id=>document.getElementById(id);
 /* v9.5 · capa del APK (Capacitor). En el navegador no hace nada. */
-const APPVER=95,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
+const APPVER=96,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
 const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 if(NATIVE){document.documentElement.classList.add('native');
  /* compartir archivos: se guardan un momento en la caché y se abre el menú de Android */
@@ -1554,7 +1556,8 @@ if(!NATIVE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator
 const canShareFiles=(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]}))}catch(e){return false}})();
 async function sharePdf(r,text){if(!r)return;try{const f=new File([r.blob],r.name,{type:'application/pdf'});await navigator.share({files:[f],text});toast('Listo: revisa que se haya enviado')}catch(e){if(e&&e.name==='AbortError')return;toast('No se pudo compartir; usa «1. Descargar» y «2. Abrir chat»')}}
 async function orderPdfR(){if(!window.jspdf){toast('No se pudo cargar el generador de PDF. Revisa tu conexión.');return null}if(!guard('pdf'))return null;const d=await fillVQr(data());let blob;try{blob=buildPdf(d)}catch(e){toast('Error al crear el PDF');return null}pdfNube(d.num,blob);return{blob,name:(`${d.num} ${d.cli[0]}`.replace(/[\\/:*?"<>|]+/g,'').trim()||d.num)+'.pdf'}}
-if(canShareFiles){['ing','gar'].forEach(k=>$(k+'Share').hidden=false);['ingDl','ingWa','ingHint'].forEach(id=>$(id).hidden=true);
+['ingDl','ingWa','ingHint'].forEach(id=>{$(id).hidden=true;$(id).dataset.off='1'});
+if(canShareFiles){['ing','gar'].forEach(k=>$(k+'Share').hidden=false);
  $('waShare').onclick=async()=>{const r=await orderPdfR();if(r)sharePdf(r,$('waMsg').value)};
  $('ingShare').onclick=async()=>sharePdf(await sendMini('ing'),ingMsg());
  $('garShare').onclick=async()=>sharePdf(await sendMini('gar'),garMsg());
@@ -1562,9 +1565,9 @@ if(canShareFiles){['ing','gar'].forEach(k=>$(k+'Share').hidden=false);['ingDl','
 
 /* v8.4 · enviar directo al número: descarga el PDF y abre el chat */
 function pdfAlChat(blob,name,tel,msg){const ph=intl(tel);if(!ph){toast('Escribe un número de WhatsApp válido');return false}
- const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);
- const w=window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`,'_blank');if(!w)location.href=`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`;
- toast('PDF en Descargas · en el chat toca 📎 → Documento');return true}
+ const go=()=>{const u=`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`;const w=window.open(u,'_blank');if(!w)location.href=u};
+ if(NATIVE){KSN.dl.save({filename:name,data:blob}).catch(()=>{}).then(go)}else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);go()}
+ toast(NATIVE?'PDF en Documentos › Kernel Soft · en el chat toca 📎 → Documento':'PDF en Descargas · en el chat toca 📎 → Documento');return true}
 const fname=t=>t.replace(/[\\/:*?"<>|]+/g,'').trim()+'.pdf';
 $('waSend').onclick=()=>{if(!window.jspdf){toast('No se pudo cargar el generador de PDF. Revisa tu conexión.');return}if(!guard('pdf'))return;const d=data();if(d.vLink&&vQrM[d.vLink])d.vQr=vQrM[d.vLink];let blob;try{blob=buildPdf(d)}catch(e){toast('Error al crear el PDF');return}
  if(pdfAlChat(blob,fname(`${d.num} ${d.cli[0]}`),$('waNum').value,$('waMsg').value))pdfNube(d.num,blob)};
@@ -1592,6 +1595,16 @@ $('btnWa').addEventListener('click',()=>setTimeout(()=>{if(!$('waSheet').hidden)
 $('waSend').onclick=e=>{if(wa.busy){toast('Un momento: preparando el enlace del PDF…');return}
  if(wa.url&&wa.key===kSnap()){if(openWa($('waNum').value,$('waMsg').value+`\n\n📄 Orden en PDF: ${wa.url}`))toast('Abriendo WhatsApp con el enlace del PDF');return}
  _waSend.call($('waSend'),e)};
+/* v9.6 · recibo de ingreso directo al chat del cliente (o a otro número) */
+{let man=false,ord='';$('ingNum').addEventListener('input',()=>{man=!!$('ingNum').value.trim()});const _s=sync;sync=function(){_s();const n=$('num').value;if(n!==ord){ord=n;man=false}if(!man)$('ingNum').value=localTel($('cTel').value);ingLbl()}}
+let ing={key:'',url:'',busy:false};
+function ingLbl(){const b=$('ingSend');b.innerHTML=WAIC+(ing.busy?'Preparando el recibo…':'Enviar recibo por WhatsApp');b.classList.toggle('wait',ing.busy);$('ingSendHint').textContent=directOk()?'Abre el chat de ese número con el mensaje y el enlace del recibo en PDF.':'Sin conexión a la nube: abre el chat con el mensaje y guarda el PDF para adjuntarlo con el clip 📎.'}
+$('ingSend').onclick=async()=>{if(ing.busy){toast('Un momento: preparando el recibo…');return}const tel=$('ingNum').value;if(!intl(tel)){toast('Escribe un número de WhatsApp válido');$('ingNum').focus();return}
+ const r=await sendMini('ing');if(!r)return;const msg=ingMsg();
+ if(directOk()){const key=kSnap();if(!(ing.url&&ing.key===key)){ing.busy=true;ingLbl();try{ing={key,url:await pdfLink(r.blob,$('num').value,`${$('num').value} recibo de ingreso`),busy:false}}catch(e){ing.busy=false;ingLbl();toast(linkErr(e));pdfAlChat(r.blob,r.name,tel,msg);return}ingLbl()}
+  if(openWa(tel,msg.replace('Te comparto el recibo de ingreso','Aquí está el recibo de ingreso')+`\n\n📄 Recibo de ingreso en PDF: ${ing.url}`))toast('Abriendo WhatsApp con el enlace del recibo');return}
+ pdfAlChat(r.blob,r.name,tel,msg)};
+ingLbl();window.addEventListener('online',ingLbl);window.addEventListener('offline',ingLbl);
 /* confirmación de pago: el enlace se prepara solo mientras la ves */
 const _cfSend=$('cfSend').onclick;let cf={key:'',url:'',busy:false,gen:0},cfT;
 function cfLbl(){const b=$('cfSend');b.innerHTML=WAIC+(cf.busy?'Preparando el comprobante…':'Enviar comprobante por WhatsApp');b.classList.toggle('wait',cf.busy);const h=b.nextElementSibling;if(h&&h.classList.contains('hint'))h.textContent=cf.url?'Abre el chat de ese número con el mensaje y el enlace del comprobante en PDF.':'Abre el chat de ese número con el mensaje y deja el comprobante en Descargas: en el chat toca el clip 📎 → Documento y elígelo.'}
@@ -1682,7 +1695,7 @@ setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange'
   if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
   if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
   if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
-  if(/^Acerca/.test(t))return['Versión 9.5 · Jeisson Andrés V. S.',''];
+  if(/^Acerca/.test(t))return['Versión 9.6 · Jeisson Andrés V. S.',''];
  }catch(e){}return['','']};
  window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
  window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
