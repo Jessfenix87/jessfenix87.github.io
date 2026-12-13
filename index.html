@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ks-ver" content="99"><meta name="ks-build" content="0">
+<meta name="ks-ver" content="99"><meta name="ks-build" content="1">
 <title>Kernel Soft · Órdenes</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#153a7c">
@@ -626,6 +626,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
     <label class="chk"><input type="checkbox" id="ntPay"> Pagos pendientes</label>
     <label class="chk"><input type="checkbox" id="ntGar"> Garantías por vencer (5 días hábiles o menos)</label>
     <label class="chk"><input type="checkbox" id="ntSync"> Cambios sin subir a Google</label>
+    <label class="chk"><input type="checkbox" id="ntInc"> Orden sin terminar (empezada y sin guardar)</label>
     <button type="button" id="ntTest">Probar notificación</button>
     <p class="hint" id="ntHow">Avisan como máximo una vez al día, al abrir la app. Con la app instalada como APK llegan aunque esté cerrada.</p>
   </section>
@@ -657,7 +658,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 {
 const $=id=>document.getElementById(id);
 /* v9.5 · capa del APK (Capacitor). En el navegador no hace nada. */
-const APPVER=99,APPBUILD=0,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
+const APPVER=99,APPBUILD=1,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
 const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 if(NATIVE){document.documentElement.classList.add('native');
  /* compartir archivos: se guardan un momento en la caché y se abre el menú de Android */
@@ -1655,11 +1656,11 @@ $('secBio').addEventListener('change',async()=>{const s=sec();if(!$('secBio').ch
  window.ksOut=Date.now();try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Kernel Soft'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'kernelsoft',displayName:'Kernel Soft'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
   s.cred=b64u(c.rawId);secSet(s);toast('Huella activada')}catch(e){$('secBio').checked=false;toast('No se pudo activar la huella')}});
 /* v8.5 · notificaciones */
-const ntCfg=()=>Object.assign({pay:true,gar:true,sync:true},store.get('ks-nt')||{});
+const ntCfg=()=>Object.assign({pay:true,gar:true,sync:true,inc:true},store.get('ks-nt')||{});
 function ntPaint(){const p=window.Notification?Notification.permission:'na',c=ntCfg();$('ntEst').textContent=p==='granted'?'✅ Permiso concedido.':p==='denied'?(NATIVE?'🔕 Bloqueadas. Para activarlas: Ajustes del teléfono → Apps → Kernel Soft → Notificaciones → Permitir.':'🔕 Bloqueadas. Para activarlas: en Chrome, toca el candado junto a la dirección → Permisos → Notificaciones → Permitir.'):p==='na'?'Este navegador no permite notificaciones.':'Todavía no has dado permiso.';
- $('ntAsk').hidden=p!=='default';if(NATIVE)$('ntHow').textContent='Llegan todos los días a las '+NT_HORA+':00 a. m., aunque la app esté cerrada (quedan programados 14 días cada vez que usas la app). Si abres la app antes de esa hora, te avisa al abrirla. Si el celular ahorra batería, en Ajustes → Apps → Kernel Soft → Batería elige «Sin restricciones».';[['ntPay','pay'],['ntGar','gar'],['ntSync','sync']].forEach(([id,k])=>{$(id).checked=!!c[k];$(id).disabled=p!=='granted'});$('ntTest').hidden=p!=='granted'}
+ $('ntAsk').hidden=p!=='default';if(NATIVE)$('ntHow').textContent='Llegan aunque la app esté cerrada, cada una a su momento: el pago pendiente y la garantía por vencer a la hora en que registraste esa orden; «vence hoy» y «ya venció» a las 8:00 a. m.; los cambios sin subir, 24 horas después del último envío; la orden sin terminar, 1 hora después de salir de la app. Nunca de noche (solo de 7:00 a. m. a 9:00 p. m.). Si el celular ahorra batería, en Ajustes → Apps → Kernel Soft → Batería elige «Sin restricciones».';[['ntPay','pay'],['ntGar','gar'],['ntSync','sync'],['ntInc','inc']].forEach(([id,k])=>{$(id).checked=!!c[k];$(id).disabled=p!=='granted'});$('ntTest').hidden=p!=='granted'}
 $('ntAsk').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}ntPaint();if(Notification.permission==='granted'){ntCheck(true);if(NATIVE)ntPlanSoon()}};
-[['ntPay','pay'],['ntGar','gar'],['ntSync','sync']].forEach(([id,k])=>$(id).addEventListener('change',()=>{const c=ntCfg();c[k]=$(id).checked;store.set('ks-nt',c)}));
+[['ntPay','pay'],['ntGar','gar'],['ntSync','sync'],['ntInc','inc']].forEach(([id,k])=>$(id).addEventListener('change',()=>{const c=ntCfg();c[k]=$(id).checked;store.set('ks-nt',c)}));
 async function ntShow(title,body,tag){try{if(NATIVE){await KSN.notify(title,body,tag);return}const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body,tag,badge:'badge-96.png',silent:false,vibrate:[200,100,200]};if(tag)o.renotify=true;if(reg)await reg.showNotification(title,o);else new Notification(title,o)}catch(e){}}
 $('ntTest').onclick=()=>ntShow('Kernel Soft','Así se verán tus avisos.','prueba');
 /* v9.9 · los avisos se arman para un día cualquiera (hoy o uno futuro) */
@@ -1669,20 +1670,20 @@ function ntBuild(ref,c){const out=[],dia=d=>{const t=d.toLocaleDateString('es-CO
  if(c.pay){const pen=orders.filter(o=>moneyFrom(o.raw).s>0&&(o.raw.pEstado||'Pendiente')==='Pendiente').sort((a,b)=>(pendSince(b.raw,ref)||0)-(pendSince(a.raw,ref)||0));
   if(pen.length){const tot=pen.reduce((a,o)=>a+moneyFrom(o.raw).s,0);
    pen.slice(0,3).forEach(o=>{const r=o.raw,m=moneyFrom(r),d=pendSince(r,ref);
-    out.push({k:'pay',t:`💰 Pago pendiente · ${o.num}`,b:`${r.cNombre||'Cliente'} debe ${cop(m.s)}${m.a?` (abonó ${cop(m.a)} de ${cop(m.t)})`:''}.\nPendiente ${d===null?'':hace(d)} (desde ${r.fEntrega?'la entrega el '+fmtD(r.fEntrega):'el ingreso el '+fmtD(r.fIngreso)}).\n${o.lastRem?'Último recordatorio: '+fmtD(o.lastRem):'Aún no le has enviado recordatorio'}.`,g:'pago-'+o.num})});
+    out.push({k:'pay',o,t:`💰 Pago pendiente · ${o.num}`,b:`${r.cNombre||'Cliente'} debe ${cop(m.s)}${m.a?` (abonó ${cop(m.a)} de ${cop(m.t)})`:''}.\nPendiente ${d===null?'':hace(d)} (desde ${r.fEntrega?'la entrega el '+fmtD(r.fEntrega):'el ingreso el '+fmtD(r.fIngreso)}).\n${o.lastRem?'Último recordatorio: '+fmtD(o.lastRem):'Aún no le has enviado recordatorio'}.`,g:'pago-'+o.num})});
    if(pen.length>3)out.push({k:'pay',t:`💰 ${pen.length} pagos pendientes en total`,b:`Por cobrar: ${cop(tot)}. Además de los anteriores: ${pen.slice(3,6).map(o=>`${o.num} ${o.raw.cNombre}`).join(', ')}${pen.length>6?` y ${pen.length-6} más`:''}. Míralos en Cobro → Recordatorio de pagos.`,g:'pagos'})}}
  /* garantías: vence ese día o en 5 días hábiles o menos; también las que vencieron el día anterior */
  if(c.gar){const g=orders.map(o=>{const v=parse(o.vence),st=status(v,ref);return{o,v,st}}).filter(x=>x.st&&(x.st.expired?x.st.ago<=1:x.st.left<=5)).sort((a,b)=>a.v-b.v);
   if(g.length){g.slice(0,3).forEach(({o,v,st})=>{const r=o.raw;
-    const cuando=st.expired?`Venció ayer, ${dia(v).toLowerCase()}`:st.left===0?`Vence HOY, ${dia(v).toLowerCase()}`:`Vence el ${dia(v).toLowerCase()} · faltan ${st.left} día${st.left===1?'':'s'} hábil${st.left===1?'':'es'}`;
-    out.push({k:'gar',t:`🛡️ ${st.expired?'Garantía vencida':st.left===0?'Garantía vence hoy':'Garantía por vencer'} · ${o.num}`,b:`${r.cNombre||'Cliente'}${eq(r)?' · '+eq(r):''}${r.eSerial?' (S/N '+r.eSerial+')':''}.\n${cuando}.\n${SKUS[+r.sku||0][1]}${r.fEntrega?' · entregado el '+fmtD(r.fEntrega):''}.`,g:'gar-'+o.num})});
+    const cuando=st.expired?`Ya venció: su último día fue ayer, ${dia(v).toLowerCase()}`:st.left===0?`Vence HOY, ${dia(v).toLowerCase()}`:`Vence el ${dia(v).toLowerCase()} · faltan ${st.left} día${st.left===1?'':'s'} hábil${st.left===1?'':'es'}`;
+    out.push({k:'gar',o,am:st.expired||st.left===0,t:st.expired?`🛡️ Garantía ${o.num} ya venció`:`🛡️ ${st.left===0?'Garantía vence hoy':'Garantía por vencer'} · ${o.num}`,b:`${r.cNombre||'Cliente'}${eq(r)?' · '+eq(r):''}${r.eSerial?' (S/N '+r.eSerial+')':''}.\n${cuando}.\n${SKUS[+r.sku||0][1]}${r.fEntrega?' · entregado el '+fmtD(r.fEntrega):''}.`,g:'gar-'+o.num})});
    if(g.length>3)out.push({k:'gar',t:`🛡️ ${g.length} garantías por vencer`,b:`Además: ${g.slice(3,6).map(({o,v})=>`${o.num} ${o.raw.cNombre} (vence ${fmtD(iso(v))})`).join(', ')}${g.length>6?` y ${g.length-6} más`:''}.`,g:'garantias'})}}
  return out}
 const NT_HORA=9; /* hora de los avisos programados (APK) */
 function ntCheck(force){if(!window.Notification||Notification.permission!=='granted')return;const c=ntCfg(),hoy=iso(today()),plan=store.get('ks-nt-plan')||{},
   once=k=>{if(!force&&store.get('ks-nt-'+k)===hoy)return false;
    /* en el APK: si el aviso programado de hoy ya salió, no se repite al abrir */
-   if(!force&&NATIVE&&(plan[hoy]||[]).includes(k)&&new Date().getHours()>=NT_HORA){store.set('ks-nt-'+k,hoy);return false}
+   const pk=(plan[hoy]||{})[k];if(!force&&NATIVE&&pk&&pk<=Date.now()){store.set('ks-nt-'+k,hoy);return false}
    store.set('ks-nt-'+k,hoy);return true};
  const l=ntBuild(today(),c);['pay','gar'].forEach(k=>{const x=l.filter(n=>n.k===k);if(x.length&&once(k))x.forEach(n=>ntShow(n.t,n.b,n.g))});
  /* cambios sin subir a Google */
@@ -1690,15 +1691,34 @@ function ntCheck(force){if(!window.Notification||Notification.permission!=='gran
   ntShow(`☁️ ${cola.length} cambio${cola.length===1?'':'s'} sin subir a Google`,`${lastSync?`Último envío: ${new Date(lastSync).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'numeric',minute:'2-digit'})} (hace ${h>=48?Math.floor(h/24)+' días':h+' horas'})`:'Aún no se ha enviado nada a Google'}.\n${od.size?`Órdenes esperando: ${[...od].slice(0,4).join(', ')}${od.size>4?` y ${od.size-4} más`:''}.\n`:''}${navigator.onLine?'Abre la app para que se envíen.':'Estás sin internet: se envían solos al volver la señal.'}`,'nube')}}
 /* v9.9 · APK: los avisos de los próximos 14 días quedan programados en Android (suenan aunque la app esté cerrada) */
 let ntPlanT=0;function ntPlanSoon(){clearTimeout(ntPlanT);ntPlanT=setTimeout(ntPlan,1200)}
+/* cada aviso sale a su hora: el pago y la garantía a la hora en que se registró la orden; «vence hoy» y «ya venció» a las 8:00 a. m.;
+   la nube 24 h después del último envío; la orden sin terminar 1 h después de salir de la app. Nunca de noche: entre 7:00 a. m. y 9:00 p. m. */
+const NT_DE=7,NT_A=21;
+const ntClamp=t=>{const d=new Date(t);if(d.getHours()<NT_DE)d.setHours(NT_DE,0,0,0);else if(d.getHours()>=NT_A){d.setDate(d.getDate()+1);d.setHours(NT_DE,0,0,0)}return d};
+const ntHoraDe=(o,day)=>{const d=new Date(day),s=new Date(o&&o.saved||0);if(isNaN(s)||!o||!o.saved)d.setHours(NT_HORA,0,0,0);else d.setHours(s.getHours(),s.getMinutes(),0,0);return ntClamp(d)};
+const INC_LBL={cNombre:'nombre del cliente',autoriza:'autorización del cliente',cFirmaEst:'firma del cliente'};
 async function ntPlan(){if(!NATIVE||!window.Notification||Notification.permission!=='granted')return;try{const LN=KN.LocalNotifications;await KSN.chan;
  const p=await LN.getPending(),old=(p.notifications||[]).filter(n=>n.id>=700000&&n.id<800000);if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))});
- const c=ntCfg(),now=new Date(),hoy=iso(today()),list=[],plan={},N=(id,t,b,at)=>({id,title:t,body:b.split('\n')[0],largeBody:b,channelId:'ks-avisos',smallIcon:'ic_stat_ks',iconColor:'#153a7c',schedule:{at,allowWhileIdle:true}});
- for(let i=0;i<14;i++){const d=today();d.setDate(d.getDate()+i);const at=new Date(d);at.setHours(NT_HORA,0,0,0);if(at<=now)continue;const di=iso(d);
-  const l=ntBuild(d,c).filter(n=>!(di===hoy&&store.get('ks-nt-'+n.k)===hoy));l.slice(0,9).forEach((n,k)=>list.push(N(700000+i*10+k,n.t,n.b,at)));plan[di]=[...new Set(l.map(n=>n.k))]}
- if(c.sync&&nube.on()&&cola.length){const at=new Date(Math.max(Date.now()+36e5,(lastSync||Date.now())+864e5));
+ const c=ntCfg(),now=Date.now(),hoy=iso(today()),list=[],plan={},N=(id,t,b,at)=>({id,title:t,body:b.split('\n')[0],largeBody:b,channelId:'ks-avisos',smallIcon:'ic_stat_ks',iconColor:'#153a7c',schedule:{at,allowWhileIdle:true}});
+ for(let i=0;i<14;i++){const d=today();d.setDate(d.getDate()+i);const di=iso(d);
+  const l=ntBuild(d,c).filter(n=>!(di===hoy&&store.get('ks-nt-'+n.k)===hoy));
+  /* hora de cada aviso; los resúmenes salen con el primero de su tipo */
+  l.forEach(n=>{if(n.o)n.at=n.am?ntClamp(new Date(d).setHours(8,0,0,0)):ntHoraDe(n.o,d)});
+  l.forEach(n=>{if(!n.o){const x=l.filter(m=>m.k===n.k&&m.at).map(m=>+m.at);n.at=new Date(x.length?Math.min(...x):ntClamp(new Date(d).setHours(NT_HORA,0,0,0)))}});
+  const ok=l.filter(n=>+n.at>now+6e4&&iso(n.at)===di).slice(0,9);ok.forEach((n,k)=>list.push(N(700000+i*10+k,n.t,n.b,n.at)));
+  const pl={};ok.forEach(n=>{pl[n.k]=Math.min(pl[n.k]||Infinity,+n.at)});plan[di]=pl}
+ if(c.sync&&nube.on()&&cola.length){const at=ntClamp(Math.max(now+36e5,(lastSync||now)+864e5));
   list.push(N(799000,`☁️ ${cola.length} cambio${cola.length===1?'':'s'} sin subir a Google`,`${lastSync?'Último envío: '+new Date(lastSync).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'}):'Aún no se ha enviado nada a Google'}.\nAbre la app con internet para que se envíen.`,at))}
+ /* orden empezada en el formulario y sin guardar */
+ if(c.inc&&!isBlank()&&!isSaved()){let inc=store.get('ks-inc');const num=$('num').value;if(!inc||inc.num!==num){inc={num,t:now};store.set('ks-inc',inc)}
+  const m=missing().map(x=>INC_LBL[x[0]]||x[0]),quien=[$('cNombre').value.trim(),tipoOf({eTipo:$('eTipo').value,eOtro:($('eOtro')||{}).value},),$('eMarca').value.trim()].filter(Boolean).join(' · '),
+   desde=new Date(inc.t).toLocaleString('es-CO',{weekday:'long',hour:'numeric',minute:'2-digit'}),
+   b=`${quien||'Sin datos del cliente todavía'}.\n${m.length?'Falta: '+m.join(', ')+'.':'Ya tiene lo necesario: solo falta tocar Guardar.'}\nLa empezaste el ${desde}; si no la guardas, no queda en el registro.`;
+  list.push(N(798000,`📝 Orden ${num} sin terminar`,b,ntClamp(now+36e5)));
+  const man=new Date(today());man.setDate(man.getDate()+1);man.setHours(8,0,0,0);list.push(N(798001,`📝 Orden ${num} sigue sin guardar`,b,man))}
+ else store.set('ks-inc',null);
  if(list.length)await LN.schedule({notifications:list});store.set('ks-nt-plan',plan)}catch(e){}}
-if(NATIVE){setTimeout(ntPlanSoon,6000);document.addEventListener('visibilitychange',()=>{if(document.hidden)ntPlan()});[['ntPay'],['ntGar'],['ntSync']].forEach(([id])=>$(id).addEventListener('change',ntPlanSoon))}
+if(NATIVE){setTimeout(ntPlanSoon,6000);document.addEventListener('visibilitychange',()=>{if(document.hidden)ntPlan()});[['ntPay'],['ntGar'],['ntSync'],['ntInc']].forEach(([id])=>$(id).addEventListener('change',ntPlanSoon))}
 setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>ntCheck(false),1500)});
 {const _ob=$('optBtn').onclick;$('optBtn').onclick=()=>{_ob();secPaint();ntPaint()}}
 
