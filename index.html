@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ks-ver" content="99"><meta name="ks-build" content="2">
+<meta name="ks-ver" content="99"><meta name="ks-build" content="3">
 <title>Kernel Soft · Órdenes</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#153a7c">
@@ -183,7 +183,7 @@ select#pEstado.paid{background:var(--okbg);border:2px solid var(--ok);color:var(
 .telacts{display:flex;gap:6px;margin-top:6px}.telacts[hidden]{display:none}.telacts a{flex:1 1 0;min-height:38px;font-size:13px;padding:6px 8px;border-radius:999px;white-space:nowrap}.telacts a .ic{width:17px;height:17px;margin-inline-end:4px}
 .shr{display:flex;gap:6px;margin-top:8px}.shr>*{flex:1 1 0;padding:8px 3px;font-size:13px;min-height:42px;white-space:nowrap}.shr .ic{width:16px;height:16px;margin-inline-end:3px}
 .subh{margin:18px 0 0;font-size:15px;color:var(--navy2)}
-@keyframes ksfl{0%,60%{box-shadow:0 0 0 3px #F28C28}100%{box-shadow:0 0 0 0 transparent}}.ksflash{animation:ksfl 2.4s ease-out;border-radius:12px}#vDl.done{background:#1f8f4e;border-color:#1f8f4e;color:#fff}.viewer{position:fixed;inset:0;z-index:8;background:#05080f;display:flex;flex-direction:column;color:#fff}
+@keyframes ksfl{0%,60%{box-shadow:0 0 0 3px #F28C28}100%{box-shadow:0 0 0 0 transparent}}.ksflash{animation:ksfl 2.4s ease-out;border-radius:12px}.feat{text-align:left;margin-top:10px;border:1px solid var(--line,#d8dee8);border-radius:12px;padding:8px 12px}.feat summary{font-weight:700;cursor:pointer;color:var(--navy2)}.feat .fh{margin:10px 0 2px;font-weight:700}.feat ul{margin:0;padding-left:18px}.feat li{margin:3px 0;font-size:.92em;line-height:1.35}#vDl.done{background:#1f8f4e;border-color:#1f8f4e;color:#fff}.viewer{position:fixed;inset:0;z-index:8;background:#05080f;display:flex;flex-direction:column;color:#fff}
 .vtop,.vbar{display:flex;align-items:center;gap:8px;padding:10px 12px}.vtop{padding-top:calc(10px + env(safe-area-inset-top))}.vtop span{flex:1;font-size:14px;line-height:1.3}
 .vbar{justify-content:center;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.vbar span{min-width:56px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
 .viewer button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25);min-width:48px;font-size:18px}.viewer #vClose{font-size:15px}
@@ -632,7 +632,15 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
   </section>
   
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.9</b> · 09/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 9.9</b> · 13/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <details class="feat"><summary>Lo que trae esta versión</summary>
+      <p class="fh">📋 Órdenes</p><ul><li>Orden de servicio con datos del cliente, equipo, falla, diagnóstico y servicio, firmas en pantalla y fotos con fecha y ubicación.</li><li>Numeración automática, registro con buscador y aviso si dejas una orden sin guardar.</li><li>PDF de la orden, recibo de ingreso, comprobante de pago y soporte de garantía.</li></ul>
+      <p class="fh">💬 Envíos</p><ul><li>Recibo de ingreso, orden y comprobante directo al WhatsApp del cliente o a otro número, con el PDF como enlace.</li><li>Menú de compartir del teléfono, SMS, correo y llamada directos.</li><li>Recordatorio de pagos con todas tus formas de pago.</li></ul>
+      <p class="fh">💰 Cobro, remoto e inventario</p><ul><li>Cobro con abonos, descuentos, visita y repuestos del inventario.</li><li>Directorio de equipos remotos (TeamViewer) con su garantía.</li><li>Inventario de partes con íconos por categoría, botones para armar el nombre y sugerencias.</li></ul>
+      <p class="fh">🔔 Notificaciones</p><ul><li>Pagos pendientes, garantías por vencer, «vence hoy» y «ya venció», cambios sin subir y orden sin terminar.</li><li>Llegan con la app cerrada, cada una a su hora (de 7:00 a. m. a 9:00 p. m.), con sonido.</li><li>Al tocarlas, la app abre la sección que corresponde.</li></ul>
+      <p class="fh">☁️ Nube y respaldo</p><ul><li>Todo se guarda en Google (hoja y Drive), con copia automática cada noche.</li><li>Funciona sin internet: lo pendiente se sube solo al volver la señal.</li><li>Copia de seguridad descargable e importable.</li></ul>
+      <p class="fh">🔒 Seguridad y app</p><ul><li>PIN y huella al abrir, con espera creciente tras intentos fallidos.</li><li>App Android propia: abre sin internet, se actualiza sola y guarda los archivos en Documentos › Kernel Soft.</li><li>Tema día, oscuro o automático.</li></ul>
+    </details>
   </section>
   <div class="steps"><button type="button" class="primary" id="optClose">Listo</button></div>
 </div></div>
@@ -658,7 +666,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 {
 const $=id=>document.getElementById(id);
 /* v9.5 · capa del APK (Capacitor). En el navegador no hace nada. */
-const APPVER=99,APPBUILD=2,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
+const APPVER=99,APPBUILD=3,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
 const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 if(NATIVE){document.documentElement.classList.add('native');
  /* compartir archivos: se guardan un momento en la caché y se abre el menú de Android */
