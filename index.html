@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ks-ver" content="99"><meta name="ks-build" content="1">
+<meta name="ks-ver" content="99"><meta name="ks-build" content="2">
 <title>Kernel Soft · Órdenes</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#153a7c">
@@ -183,7 +183,7 @@ select#pEstado.paid{background:var(--okbg);border:2px solid var(--ok);color:var(
 .telacts{display:flex;gap:6px;margin-top:6px}.telacts[hidden]{display:none}.telacts a{flex:1 1 0;min-height:38px;font-size:13px;padding:6px 8px;border-radius:999px;white-space:nowrap}.telacts a .ic{width:17px;height:17px;margin-inline-end:4px}
 .shr{display:flex;gap:6px;margin-top:8px}.shr>*{flex:1 1 0;padding:8px 3px;font-size:13px;min-height:42px;white-space:nowrap}.shr .ic{width:16px;height:16px;margin-inline-end:3px}
 .subh{margin:18px 0 0;font-size:15px;color:var(--navy2)}
-#vDl.done{background:#1f8f4e;border-color:#1f8f4e;color:#fff}.viewer{position:fixed;inset:0;z-index:8;background:#05080f;display:flex;flex-direction:column;color:#fff}
+@keyframes ksfl{0%,60%{box-shadow:0 0 0 3px #F28C28}100%{box-shadow:0 0 0 0 transparent}}.ksflash{animation:ksfl 2.4s ease-out;border-radius:12px}#vDl.done{background:#1f8f4e;border-color:#1f8f4e;color:#fff}.viewer{position:fixed;inset:0;z-index:8;background:#05080f;display:flex;flex-direction:column;color:#fff}
 .vtop,.vbar{display:flex;align-items:center;gap:8px;padding:10px 12px}.vtop{padding-top:calc(10px + env(safe-area-inset-top))}.vtop span{flex:1;font-size:14px;line-height:1.3}
 .vbar{justify-content:center;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.vbar span{min-width:56px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
 .viewer button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25);min-width:48px;font-size:18px}.viewer #vClose{font-size:15px}
@@ -658,7 +658,7 @@ select#pEstado.free{background:light-dark(#e3f5f7,#0f2e33);border:2px solid var(
 {
 const $=id=>document.getElementById(id);
 /* v9.5 · capa del APK (Capacitor). En el navegador no hace nada. */
-const APPVER=99,APPBUILD=1,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
+const APPVER=99,APPBUILD=2,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
 const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 if(NATIVE){document.documentElement.classList.add('native');
  /* compartir archivos: se guardan un momento en la caché y se abre el menú de Android */
@@ -675,7 +675,7 @@ if(NATIVE){document.documentElement.classList.add('native');
  window.Notification=N;KSN.ntReady=KN.LocalNotifications.checkPermissions().then(r=>{N.permission=r.display==='granted'?'granted':r.display==='denied'?'denied':'default'}).catch(()=>{});
  /* canal propio con sonido y vibración (importancia alta: suena y se asoma arriba) */
  KSN.chan=KN.LocalNotifications.createChannel({id:'ks-avisos',name:'Avisos de Kernel Soft',description:'Pagos pendientes, garantías y nube',importance:4,visibility:1,vibration:true,lights:true,lightColor:'#F28C28'}).catch(()=>{});
- KSN.notify=async(title,body,tag)=>{await KSN.chan;let h=0;for(const c of String(tag||title))h=(h*31+c.charCodeAt(0))|0;const id=tag==='prueba'?(Date.now()%1000000)+1:Math.abs(h)%2000000000||1;return KN.LocalNotifications.schedule({notifications:[{id,title,body:String(body).split('\n')[0],largeBody:body,channelId:'ks-avisos',smallIcon:'ic_stat_ks',iconColor:'#153a7c'}]})};
+ KSN.notify=async(title,body,tag,go)=>{await KSN.chan;let h=0;for(const c of String(tag||title))h=(h*31+c.charCodeAt(0))|0;const id=tag==='prueba'?(Date.now()%1000000)+1:Math.abs(h)%2000000000||1;return KN.LocalNotifications.schedule({notifications:[{id,title,body:String(body).split('\n')[0],largeBody:body,extra:go||null,channelId:'ks-avisos',smallIcon:'ic_stat_ks',iconColor:'#153a7c'}]})};
  /* enlaces externos (WhatsApp, Maps…): los abre Android */
  window.open=u=>{if(u)location.href=String(u);return{closed:false,close(){}}};
  /* guardar archivos: Documentos › Kernel Soft; si no se puede, menú de compartir */
@@ -1661,8 +1661,8 @@ function ntPaint(){const p=window.Notification?Notification.permission:'na',c=nt
  $('ntAsk').hidden=p!=='default';if(NATIVE)$('ntHow').textContent='Llegan aunque la app esté cerrada, cada una a su momento: el pago pendiente y la garantía por vencer a la hora en que registraste esa orden; «vence hoy» y «ya venció» a las 8:00 a. m.; los cambios sin subir, 24 horas después del último envío; la orden sin terminar, 1 hora después de salir de la app. Nunca de noche (solo de 7:00 a. m. a 9:00 p. m.). Si el celular ahorra batería, en Ajustes → Apps → Kernel Soft → Batería elige «Sin restricciones».';[['ntPay','pay'],['ntGar','gar'],['ntSync','sync'],['ntInc','inc']].forEach(([id,k])=>{$(id).checked=!!c[k];$(id).disabled=p!=='granted'});$('ntTest').hidden=p!=='granted'}
 $('ntAsk').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}ntPaint();if(Notification.permission==='granted'){ntCheck(true);if(NATIVE)ntPlanSoon()}};
 [['ntPay','pay'],['ntGar','gar'],['ntSync','sync'],['ntInc','inc']].forEach(([id,k])=>$(id).addEventListener('change',()=>{const c=ntCfg();c[k]=$(id).checked;store.set('ks-nt',c)}));
-async function ntShow(title,body,tag){try{if(NATIVE){await KSN.notify(title,body,tag);return}const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body,tag,badge:'badge-96.png',silent:false,vibrate:[200,100,200]};if(tag)o.renotify=true;if(reg)await reg.showNotification(title,o);else new Notification(title,o)}catch(e){}}
-$('ntTest').onclick=()=>ntShow('Kernel Soft','Así se verán tus avisos.','prueba');
+async function ntShow(title,body,tag,go){try{if(NATIVE){await KSN.notify(title,body,tag,go);return}const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();const o={body,tag,badge:'badge-96.png',silent:false,vibrate:[200,100,200],data:{go:go||null}};if(tag)o.renotify=true;if(reg)await reg.showNotification(title,o);else new Notification(title,o)}catch(e){}}
+$('ntTest').onclick=()=>ntShow('Kernel Soft','Así se verán tus avisos. Tócalo para volver a esta sección.','prueba',{go:'nt'});
 /* v9.9 · los avisos se arman para un día cualquiera (hoy o uno futuro) */
 function ntBuild(ref,c){const out=[],dia=d=>{const t=d.toLocaleDateString('es-CO',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)},
   eq=r=>[tipoOf(r),r.eMarca,r.eModelo].filter(Boolean).join(' '),hace=n=>n===0?'desde hoy':n===1?'hace 1 día':`hace ${n} días`;
@@ -1670,14 +1670,14 @@ function ntBuild(ref,c){const out=[],dia=d=>{const t=d.toLocaleDateString('es-CO
  if(c.pay){const pen=orders.filter(o=>moneyFrom(o.raw).s>0&&(o.raw.pEstado||'Pendiente')==='Pendiente').sort((a,b)=>(pendSince(b.raw,ref)||0)-(pendSince(a.raw,ref)||0));
   if(pen.length){const tot=pen.reduce((a,o)=>a+moneyFrom(o.raw).s,0);
    pen.slice(0,3).forEach(o=>{const r=o.raw,m=moneyFrom(r),d=pendSince(r,ref);
-    out.push({k:'pay',o,t:`💰 Pago pendiente · ${o.num}`,b:`${r.cNombre||'Cliente'} debe ${cop(m.s)}${m.a?` (abonó ${cop(m.a)} de ${cop(m.t)})`:''}.\nPendiente ${d===null?'':hace(d)} (desde ${r.fEntrega?'la entrega el '+fmtD(r.fEntrega):'el ingreso el '+fmtD(r.fIngreso)}).\n${o.lastRem?'Último recordatorio: '+fmtD(o.lastRem):'Aún no le has enviado recordatorio'}.`,g:'pago-'+o.num})});
-   if(pen.length>3)out.push({k:'pay',t:`💰 ${pen.length} pagos pendientes en total`,b:`Por cobrar: ${cop(tot)}. Además de los anteriores: ${pen.slice(3,6).map(o=>`${o.num} ${o.raw.cNombre}`).join(', ')}${pen.length>6?` y ${pen.length-6} más`:''}. Míralos en Cobro → Recordatorio de pagos.`,g:'pagos'})}}
+    out.push({k:'pay',o,go:{go:'pay',num:o.num},t:`💰 Pago pendiente · ${o.num}`,b:`${r.cNombre||'Cliente'} debe ${cop(m.s)}${m.a?` (abonó ${cop(m.a)} de ${cop(m.t)})`:''}.\nPendiente ${d===null?'':hace(d)} (desde ${r.fEntrega?'la entrega el '+fmtD(r.fEntrega):'el ingreso el '+fmtD(r.fIngreso)}).\n${o.lastRem?'Último recordatorio: '+fmtD(o.lastRem):'Aún no le has enviado recordatorio'}.`,g:'pago-'+o.num})});
+   if(pen.length>3)out.push({k:'pay',go:{go:'pay'},t:`💰 ${pen.length} pagos pendientes en total`,b:`Por cobrar: ${cop(tot)}. Además de los anteriores: ${pen.slice(3,6).map(o=>`${o.num} ${o.raw.cNombre}`).join(', ')}${pen.length>6?` y ${pen.length-6} más`:''}. Míralos en Cobro → Recordatorio de pagos.`,g:'pagos'})}}
  /* garantías: vence ese día o en 5 días hábiles o menos; también las que vencieron el día anterior */
  if(c.gar){const g=orders.map(o=>{const v=parse(o.vence),st=status(v,ref);return{o,v,st}}).filter(x=>x.st&&(x.st.expired?x.st.ago<=1:x.st.left<=5)).sort((a,b)=>a.v-b.v);
   if(g.length){g.slice(0,3).forEach(({o,v,st})=>{const r=o.raw;
     const cuando=st.expired?`Ya venció: su último día fue ayer, ${dia(v).toLowerCase()}`:st.left===0?`Vence HOY, ${dia(v).toLowerCase()}`:`Vence el ${dia(v).toLowerCase()} · faltan ${st.left} día${st.left===1?'':'s'} hábil${st.left===1?'':'es'}`;
-    out.push({k:'gar',o,am:st.expired||st.left===0,t:st.expired?`🛡️ Garantía ${o.num} ya venció`:`🛡️ ${st.left===0?'Garantía vence hoy':'Garantía por vencer'} · ${o.num}`,b:`${r.cNombre||'Cliente'}${eq(r)?' · '+eq(r):''}${r.eSerial?' (S/N '+r.eSerial+')':''}.\n${cuando}.\n${SKUS[+r.sku||0][1]}${r.fEntrega?' · entregado el '+fmtD(r.fEntrega):''}.`,g:'gar-'+o.num})});
-   if(g.length>3)out.push({k:'gar',t:`🛡️ ${g.length} garantías por vencer`,b:`Además: ${g.slice(3,6).map(({o,v})=>`${o.num} ${o.raw.cNombre} (vence ${fmtD(iso(v))})`).join(', ')}${g.length>6?` y ${g.length-6} más`:''}.`,g:'garantias'})}}
+    out.push({k:'gar',o,go:{go:'gar',num:o.num},am:st.expired||st.left===0,t:st.expired?`🛡️ Garantía ${o.num} ya venció`:`🛡️ ${st.left===0?'Garantía vence hoy':'Garantía por vencer'} · ${o.num}`,b:`${r.cNombre||'Cliente'}${eq(r)?' · '+eq(r):''}${r.eSerial?' (S/N '+r.eSerial+')':''}.\n${cuando}.\n${SKUS[+r.sku||0][1]}${r.fEntrega?' · entregado el '+fmtD(r.fEntrega):''}.`,g:'gar-'+o.num})});
+   if(g.length>3)out.push({k:'gar',go:{go:'gar'},t:`🛡️ ${g.length} garantías por vencer`,b:`Además: ${g.slice(3,6).map(({o,v})=>`${o.num} ${o.raw.cNombre} (vence ${fmtD(iso(v))})`).join(', ')}${g.length>6?` y ${g.length-6} más`:''}.`,g:'garantias'})}}
  return out}
 const NT_HORA=9; /* hora de los avisos programados (APK) */
 function ntCheck(force){if(!window.Notification||Notification.permission!=='granted')return;const c=ntCfg(),hoy=iso(today()),plan=store.get('ks-nt-plan')||{},
@@ -1685,10 +1685,10 @@ function ntCheck(force){if(!window.Notification||Notification.permission!=='gran
    /* en el APK: si el aviso programado de hoy ya salió, no se repite al abrir */
    const pk=(plan[hoy]||{})[k];if(!force&&NATIVE&&pk&&pk<=Date.now()){store.set('ks-nt-'+k,hoy);return false}
    store.set('ks-nt-'+k,hoy);return true};
- const l=ntBuild(today(),c);['pay','gar'].forEach(k=>{const x=l.filter(n=>n.k===k);if(x.length&&once(k))x.forEach(n=>ntShow(n.t,n.b,n.g))});
+ const l=ntBuild(today(),c);['pay','gar'].forEach(k=>{const x=l.filter(n=>n.k===k);if(x.length&&once(k))x.forEach(n=>ntShow(n.t,n.b,n.g,n.go))});
  /* cambios sin subir a Google */
  if(c.sync&&nube.on()&&cola.length&&(!lastSync||Date.now()-lastSync>864e5)&&once('sync')){const h=lastSync?Math.floor((Date.now()-lastSync)/36e5):null,od=new Set(cola.filter(x=>/^o:/.test(x.key||'')).map(x=>x.key.slice(2)));
-  ntShow(`☁️ ${cola.length} cambio${cola.length===1?'':'s'} sin subir a Google`,`${lastSync?`Último envío: ${new Date(lastSync).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'numeric',minute:'2-digit'})} (hace ${h>=48?Math.floor(h/24)+' días':h+' horas'})`:'Aún no se ha enviado nada a Google'}.\n${od.size?`Órdenes esperando: ${[...od].slice(0,4).join(', ')}${od.size>4?` y ${od.size-4} más`:''}.\n`:''}${navigator.onLine?'Abre la app para que se envíen.':'Estás sin internet: se envían solos al volver la señal.'}`,'nube')}}
+  ntShow(`☁️ ${cola.length} cambio${cola.length===1?'':'s'} sin subir a Google`,`${lastSync?`Último envío: ${new Date(lastSync).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'numeric',minute:'2-digit'})} (hace ${h>=48?Math.floor(h/24)+' días':h+' horas'})`:'Aún no se ha enviado nada a Google'}.\n${od.size?`Órdenes esperando: ${[...od].slice(0,4).join(', ')}${od.size>4?` y ${od.size-4} más`:''}.\n`:''}${navigator.onLine?'Abre la app para que se envíen.':'Estás sin internet: se envían solos al volver la señal.'}`,'nube',{go:'nube'})}}
 /* v9.9 · APK: los avisos de los próximos 14 días quedan programados en Android (suenan aunque la app esté cerrada) */
 let ntPlanT=0;function ntPlanSoon(){clearTimeout(ntPlanT);ntPlanT=setTimeout(ntPlan,1200)}
 /* cada aviso sale a su hora: el pago y la garantía a la hora en que se registró la orden; «vence hoy» y «ya venció» a las 8:00 a. m.;
@@ -1699,23 +1699,23 @@ const ntHoraDe=(o,day)=>{const d=new Date(day),s=new Date(o&&o.saved||0);if(isNa
 const INC_LBL={cNombre:'nombre del cliente',autoriza:'autorización del cliente',cFirmaEst:'firma del cliente'};
 async function ntPlan(){if(!NATIVE||!window.Notification||Notification.permission!=='granted')return;try{const LN=KN.LocalNotifications;await KSN.chan;
  const p=await LN.getPending(),old=(p.notifications||[]).filter(n=>n.id>=700000&&n.id<800000);if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))});
- const c=ntCfg(),now=Date.now(),hoy=iso(today()),list=[],plan={},N=(id,t,b,at)=>({id,title:t,body:b.split('\n')[0],largeBody:b,channelId:'ks-avisos',smallIcon:'ic_stat_ks',iconColor:'#153a7c',schedule:{at,allowWhileIdle:true}});
+ const c=ntCfg(),now=Date.now(),hoy=iso(today()),list=[],plan={},N=(id,t,b,at,go)=>({id,title:t,body:b.split('\n')[0],largeBody:b,extra:go||null,channelId:'ks-avisos',smallIcon:'ic_stat_ks',iconColor:'#153a7c',schedule:{at,allowWhileIdle:true}});
  for(let i=0;i<14;i++){const d=today();d.setDate(d.getDate()+i);const di=iso(d);
   const l=ntBuild(d,c).filter(n=>!(di===hoy&&store.get('ks-nt-'+n.k)===hoy));
   /* hora de cada aviso; los resúmenes salen con el primero de su tipo */
   l.forEach(n=>{if(n.o)n.at=n.am?ntClamp(new Date(d).setHours(8,0,0,0)):ntHoraDe(n.o,d)});
   l.forEach(n=>{if(!n.o){const x=l.filter(m=>m.k===n.k&&m.at).map(m=>+m.at);n.at=new Date(x.length?Math.min(...x):ntClamp(new Date(d).setHours(NT_HORA,0,0,0)))}});
-  const ok=l.filter(n=>+n.at>now+6e4&&iso(n.at)===di).slice(0,9);ok.forEach((n,k)=>list.push(N(700000+i*10+k,n.t,n.b,n.at)));
+  const ok=l.filter(n=>+n.at>now+6e4&&iso(n.at)===di).slice(0,9);ok.forEach((n,k)=>list.push(N(700000+i*10+k,n.t,n.b,n.at,n.go)));
   const pl={};ok.forEach(n=>{pl[n.k]=Math.min(pl[n.k]||Infinity,+n.at)});plan[di]=pl}
  if(c.sync&&nube.on()&&cola.length){const at=ntClamp(Math.max(now+36e5,(lastSync||now)+864e5));
-  list.push(N(799000,`☁️ ${cola.length} cambio${cola.length===1?'':'s'} sin subir a Google`,`${lastSync?'Último envío: '+new Date(lastSync).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'}):'Aún no se ha enviado nada a Google'}.\nAbre la app con internet para que se envíen.`,at))}
+  list.push(N(799000,`☁️ ${cola.length} cambio${cola.length===1?'':'s'} sin subir a Google`,`${lastSync?'Último envío: '+new Date(lastSync).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',hour:'numeric',minute:'2-digit'}):'Aún no se ha enviado nada a Google'}.\nAbre la app con internet para que se envíen.`,at,{go:'nube'}))}
  /* orden empezada en el formulario y sin guardar */
  if(c.inc&&!isBlank()&&!isSaved()){let inc=store.get('ks-inc');const num=$('num').value;if(!inc||inc.num!==num){inc={num,t:now};store.set('ks-inc',inc)}
   const m=missing().map(x=>INC_LBL[x[0]]||x[0]),quien=[$('cNombre').value.trim(),tipoOf({eTipo:$('eTipo').value,eOtro:($('eOtro')||{}).value},),$('eMarca').value.trim()].filter(Boolean).join(' · '),
    desde=new Date(inc.t).toLocaleString('es-CO',{weekday:'long',hour:'numeric',minute:'2-digit'}),
    b=`${quien||'Sin datos del cliente todavía'}.\n${m.length?'Falta: '+m.join(', ')+'.':'Ya tiene lo necesario: solo falta tocar Guardar.'}\nLa empezaste el ${desde}; si no la guardas, no queda en el registro.`;
-  list.push(N(798000,`📝 Orden ${num} sin terminar`,b,ntClamp(now+36e5)));
-  const man=new Date(today());man.setDate(man.getDate()+1);man.setHours(8,0,0,0);list.push(N(798001,`📝 Orden ${num} sigue sin guardar`,b,man))}
+  list.push(N(798000,`📝 Orden ${num} sin terminar`,b,ntClamp(now+36e5),{go:'inc'}));
+  const man=new Date(today());man.setDate(man.getDate()+1);man.setHours(8,0,0,0);list.push(N(798001,`📝 Orden ${num} sigue sin guardar`,b,man,{go:'inc'}))}
  else store.set('ks-inc',null);
  if(list.length)await LN.schedule({notifications:list});store.set('ks-nt-plan',plan)}catch(e){}}
 if(NATIVE){setTimeout(ntPlanSoon,6000);document.addEventListener('visibilitychange',()=>{if(document.hidden)ntPlan()});[['ntPay'],['ntGar'],['ntSync'],['ntInc']].forEach(([id])=>$(id).addEventListener('change',ntPlanSoon))}
@@ -1842,6 +1842,23 @@ load();{const nums=new Set(orders.map(o=>o.num));let ch=0;dirList.forEach(r=>{if
 applyOpts();{const t=localTel($('cTel').value);if(t!==$('cTel').value){$('cTel').value=t;saveDraft()}}addIcons();
 idb.get('__draft').then(m=>{if(m)applyMedia(m)}).catch(()=>{}).finally(()=>{mediaReady=true});$('nextNum').value=store.get('ks-next')||1;showTab(store.get('ks-tab')||'orden');
 
+
+/* v9.9 · al tocar un aviso, la app abre la sección que corresponde */
+function ksGo(x){if(!x||!x.go)return;const go=x.go,num=x.num||'';
+ const vis=id=>{const e=$(id);return!!e&&!e.hidden};
+ try{if(!cm.hidden)closeCombo();if(!sgm.hidden)sgClose();if(vis('viewer'))closeViewer();['pvSheet','valSheet','clrSheet'].forEach(id=>{if(vis(id))$(id).hidden=true});if(vis('waSheet'))closeWa()}catch(e){}
+ const tab=t=>{const b=document.querySelector(`[data-tab="${t}"]`);if(b&&b.getAttribute('aria-selected')!=='true')b.click()};
+ const flash=(box,sel)=>setTimeout(()=>{let el=null;if(num&&box)el=[...box.children].find(c=>c.textContent.includes(num));el=el||sel;if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('ksflash');void el.offsetWidth;el.classList.add('ksflash')},450);
+ const opt=name=>{if(!vis('optSheet'))$('optBtn').click();setTimeout(()=>{const r=[...document.querySelectorAll('.orow')].find(b=>b.textContent.includes(name));if(r)r.click()},250)};
+ if(go==='nube'){opt('Nube');return}if(go==='nt'){opt('Notificaciones');return}
+ if(vis('optSheet'))optClose();
+ if(go==='pay'){tab('cobro');flash($('rem'),$('rem').closest('section'));return}
+ if(go==='gar'){tab('registro');$('regQ').value=num;renderReg();flash($('reg'),$('reg').closest('section'));return}
+ if(go==='inc'){tab('orden');setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),300);const m=missing();if(m.length)setTimeout(()=>{const e=$(m[0][0]);if(e){const c=e.closest('section')||e;c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('ksflash')}},700);return}}
+/* navegador: lo manda el service worker; APK: lo manda Android */
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.ksGo)ksGo(e.data.ksGo)});
+{const q=new URLSearchParams(location.search).get('go');if(q){try{setTimeout(()=>ksGo(JSON.parse(q)),900)}catch(e){}history.replaceState(null,'',location.pathname)}}
+if(NATIVE){try{KN.LocalNotifications.addListener('localNotificationActionPerformed',a=>{const x=a&&a.notification&&a.notification.extra;setTimeout(()=>ksGo(x),document.getElementById('splash')?3200:300)})}catch(e){}}
 /* v9.5 · APK: botón Atrás, avisos y actualizaciones automáticas */
 if(NATIVE){
  const vis=id=>{const e=$(id);return!!e&&!e.hidden};
