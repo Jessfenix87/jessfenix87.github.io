@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ks-ver" content="101"><meta name="ks-build" content="0">
+<meta name="ks-ver" content="101"><meta name="ks-build" content="1">
 <title>Kernel Soft · Órdenes</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#153a7c">
@@ -668,7 +668,11 @@ main{max-width:1180px}
   </section>
   
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 10.1</b> · 17/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 10.1 arreglo 1</b> · 20/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <details class="feat"><summary>Novedades de la versión 10.1 arreglo 1</summary><ul>
+      <li>🔒 <b>Claves de clientes</b>: el PIN o contraseña del equipo ya <b>no se envía a la hoja de Google</b>; se queda solo en este celular.</li>
+      <li>💵 <b>Saldo</b>: una orden <b>Pagada</b> o <b>Sin cobro</b> queda con saldo $0 en el Excel y en la hoja.</li>
+    </ul></details>
     <details class="feat"><summary>Novedades de la versión 10.1</summary><ul>
       <li>🖥️ <b>Versión para PC</b>: en pantallas grandes el logo, las pestañas y los botones Guardar, PDF, WhatsApp y Nueva van en un <b>menú lateral</b>, y las tarjetas se reparten en <b>dos columnas</b>. En el celular todo queda igual.</li>
     </ul></details>
@@ -697,7 +701,7 @@ main{max-width:1180px}
 {
 const $=id=>document.getElementById(id);
 /* v9.5 · capa del APK (Capacitor). En el navegador no hace nada. */
-const APPVER=101,APPBUILD=0,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
+const APPVER=101,APPBUILD=1,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
 const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 if(NATIVE){document.documentElement.classList.add('native');
  /* compartir archivos: se guardan un momento en la caché y se abre el menú de Android */
@@ -765,7 +769,7 @@ function paintBadge(el,st,vence){const[c,t,s]=badgeHTML(st,vence);el.className='
 /* dinero */
 const num=v=>+String(v||'').replace(/\D/g,'')||0;
 const cop=n=>'$'+Math.round(n).toLocaleString('es-CO');
-function moneyFrom(r){const v=num(r.pValor),o=num(r.pDom);let pct=r.pDescPct;if(pct===undefined)pct=num(r.pDesc)?'$':'';const d=pct==='$'?num(r.pDesc):pct?Math.round(v*(+pct)/100):0;let rl=[];try{rl=JSON.parse(r.pParts||'[]')||[]}catch(e){}const rep=rl.filter(x=>x.c).reduce((a,x)=>a+x.q*x.p,0);const t=Math.max(0,v-d+o+rep),a=Math.min(t||num(r.pAbono),num(r.pAbono));return{v,d,o,pct,t,a,s:Math.max(0,t-a),rep,rl}}
+function moneyFrom(r){const v=num(r.pValor),o=num(r.pDom);let pct=r.pDescPct;if(pct===undefined)pct=num(r.pDesc)?'$':'';const d=pct==='$'?num(r.pDesc):pct?Math.round(v*(+pct)/100):0;let rl=[];try{rl=JSON.parse(r.pParts||'[]')||[]}catch(e){}const rep=rl.filter(x=>x.c).reduce((a,x)=>a+x.q*x.p,0);const t=Math.max(0,v-d+o+rep),a=Math.min(t||num(r.pAbono),num(r.pAbono));const pe=String(r.pEstado||''),fin=pe==='Pagado'||pe.startsWith('Sin cobro');/* v10.1.1: pagada o sin cobro = saldo 0 */return{v,d,o,pct,t,a,s:fin?0:Math.max(0,t-a),rep,rl}}
 const money=()=>moneyFrom({pValor:$('pValor').value,pDom:$('pDom').value,pDesc:$('pDesc').value,pDescPct:$('pDescPct').value,pAbono:$('pAbono').value,pParts:$('pParts').value});
 const descLbl=m=>m.pct&&m.pct!=='$'?` (${m.pct}%)`:'';
 
@@ -1517,7 +1521,9 @@ const NUBE_URL0='https://script.google.com/macros/s/AKfycbwMYtBQObh_iTb1I2aWAfs9
 const nube={url:()=>store.get('ks-nube-url')||NUBE_URL0,clave:()=>store.get('ks-nube-clave')||'',on:()=>!!store.get('ks-nube-clave')};
 let cola=store.get('ks-cola')||[],enviando=false,nubeErr='',pulling=false,lastSync=store.get('ks-nube-last')||0;
 async function api(a,d){const r=await fetch(nube.url(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:nube.clave(),a,d:d||{}}),redirect:'follow'});const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.error||'Error del cerebro'),{srv:true});return j.d}
-function encolar(item){if(!nube.on())return;if(item.key)cola=cola.filter(x=>x.key!==item.key);cola.push(item);store.set('ks-cola',cola);pintarNube();setTimeout(enviarCola,400)}
+/* v10.1.1: la clave del equipo del cliente no sale del celular (no va a la hoja de Google) */
+const sinClave=o=>{if(!o||!o.raw)return o;const c=Object.assign({},o,{raw:Object.assign({},o.raw,{eClave:''})});try{c.saldo=moneyFrom(o.raw).s}catch(e){}return c};
+function encolar(item){if(!nube.on())return;if(item.a==='guardarOrden'&&item.d&&item.d.o)item=Object.assign({},item,{d:Object.assign({},item.d,{o:sinClave(item.d.o)})});if(item.key)cola=cola.filter(x=>x.key!==item.key);cola.push(item);store.set('ks-cola',cola);pintarNube();setTimeout(enviarCola,400)}
 async function cargaDe(it){if(it.a==='guardarMedia'){let m=null;try{m=await idb.get0('m:'+it.d.num)}catch(e){}return m?{num:it.d.num,m}:null}
  if(it.a==='guardarPdf'){let b=null;try{b=await idb.get0('pdf:'+it.d.num)}catch(e){}return b?Object.assign({},it.d,{b64:b}):null}return it.d}
 async function enviarCola(){if(enviando||!nube.on()||!cola.length)return;if(!navigator.onLine){pintarNube();return}enviando=true;nubeErr='';pintarNube();
@@ -1559,7 +1565,7 @@ async function pdfNube(num,blob){if(!nube.on())return;try{const b64=await new Pr
 /* traer todo de Google (al abrir y con el botón) */
 async function traerNube(manual){if(!nube.on()||!navigator.onLine)return;if(cola.length){await enviarCola();if(cola.length)return}
  try{const t=await api('todo');pulling=true;
-  let n=0;(t.ordenes||[]).forEach(o=>{const i=orders.findIndex(x=>x.num===o.num);if(i<0){orders.push(o);n++}else if((o.saved||'')>(orders[i].saved||'')){orders[i]=o;n++}});
+  let n=0;(t.ordenes||[]).forEach(o=>{const i=orders.findIndex(x=>x.num===o.num);if(i<0){orders.push(o);n++}else if((o.saved||'')>(orders[i].saved||'')){const kc=orders[i].raw&&orders[i].raw.eClave;if(kc&&o.raw&&!o.raw.eClave)o.raw.eClave=kc;orders[i]=o;n++}});
   const cn=new Set((t.ordenes||[]).map(o=>o.num));if(manual!=='keep'){const quit=orders.filter(o=>!cn.has(o.num)&&(t.ordenes||[]).length);if(quit.length&&manual===true){/* órdenes solo locales: se suben */quit.forEach(o=>{pulling=false;encolar({key:'o:'+o.num,a:'guardarOrden',d:{o}});encolar({key:'m:'+o.num,a:'guardarMedia',d:{num:o.num}});pulling=true})}}
   orders.sort((a,b)=>(b.num||'').localeCompare(a.num||''));_set('ks-ordenes',orders);prevNums=new Set(orders.map(o=>o.num));
   if((t.directorio||[]).length){dirList=t.directorio;_set('ks-remotos',dirList)}
