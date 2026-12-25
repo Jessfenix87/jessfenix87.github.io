@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ks-ver" content="102"><meta name="ks-build" content="1">
+<meta name="ks-ver" content="102"><meta name="ks-build" content="2">
 <title>Kernel Soft · Órdenes</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#153a7c">
@@ -436,7 +436,7 @@ main{max-width:1180px}
     </div>
     <div class="total"><span>Total a pagar</span><b id="pTotal">$0</b></div>
     <div class="grid" style="margin-top:12px"><div><label for="pAbono">Abono / anticipo</label><input id="pAbono" inputmode="numeric" placeholder="$0" data-k data-money></div><div style="align-self:end"><p class="hint" id="pSaldo" style="margin:0 0 10px"></p></div></div>
-    <div class="grid" style="margin-top:12px"><div><label for="pPagado">Total pagado</label><input id="pPagado" inputmode="numeric" placeholder="$0" data-k data-money></div><div><label for="pDeMas">De más</label><input id="pDeMas" inputmode="numeric" placeholder="$0" data-k data-money></div><p class="hint full" style="margin-top:-4px">Escribe la que sepas y la otra sale sola: «Total pagado» es todo lo que te dio el cliente; «De más» es lo que pagó por encima del total.</p><input type="hidden" id="pExtraSrc" data-k></div>
+    <div class="grid" style="margin-top:12px"><div><label for="pPagado">Total pagado</label><input id="pPagado" inputmode="numeric" placeholder="$0" data-k data-money><p class="hint">Todo lo que te dio. Ej.: cobro $10.000, te da $50.000 → escribe 50.000</p></div><div><label for="pDeMas">De más</label><input id="pDeMas" inputmode="numeric" placeholder="$0" data-k data-money><p class="hint">Solo lo que añadió. Ej.: cobro $40.000, te deja $10.000 extra → escribe 10.000</p></div><p class="hint full" style="margin-top:-4px">Escribe la que sepas y la otra sale sola: «Total pagado» es todo lo que te dio el cliente; «De más» es lo que pagó por encima del total.</p><input type="hidden" id="pExtraSrc" data-k></div>
     <div class="calc" id="pCalc" hidden aria-live="polite"></div>
     <div class="grid" style="margin-top:14px">
       <div><label for="pMetodo">Medio de pago</label><select id="pMetodo" autocomplete="off" data-k></select></div>
@@ -669,9 +669,9 @@ main{max-width:1180px}
   </section>
   
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 10.2 arreglo 1</b> · 24/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
-    <details class="feat"><summary>Novedades de la versión 10.2 arreglo 1</summary><ul>
-      <li>📄 <b>Total pagado y De más</b> ahora también salen en el <b>PDF</b> y en los mensajes de <b>WhatsApp</b> (orden, cobro y pago recibido), solo cuando tienen valor.</li>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 10.2 arreglo 2</b> · 24/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <details class="feat"><summary>Novedades de la versión 10.2 arreglo 2</summary><ul>
+      <li>💡 Debajo de <b>Total pagado</b> y <b>De más</b> hay un ejemplo corto de qué escribir en cada una.</li>
     </ul></details>
     <details class="feat"><summary>Novedades de la versión 10.2</summary><ul>
       <li>💵 <b>Total pagado y De más</b> en Cobro: si el cliente paga más del total, escribe lo que te dio («Total pagado») o lo que dejó de más («De más») y la app calcula la otra casilla sola.</li>
@@ -701,7 +701,7 @@ main{max-width:1180px}
 {
 const $=id=>document.getElementById(id);
 /* v9.5 · capa del APK (Capacitor). En el navegador no hace nada. */
-const APPVER=102,APPBUILD=1,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
+const APPVER=102,APPBUILD=2,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
 const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 if(NATIVE){document.documentElement.classList.add('native');
  /* compartir archivos: se guardan un momento en la caché y se abre el menú de Android */
@@ -1789,7 +1789,7 @@ setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange'
   if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
   if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
   if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
-  if(/^Acerca/.test(t))return['Versión 10.2 arreglo 1 · Jeisson Andrés V. S.',''];
+  if(/^Acerca/.test(t))return['Versión 10.2 arreglo 2 · Jeisson Andrés V. S.',''];
  }catch(e){}return['','']};
  window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
  window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
