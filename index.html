@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="ks-ver" content="102"><meta name="ks-build" content="0">
+<meta name="ks-ver" content="102"><meta name="ks-build" content="1">
 <title>Kernel Soft · Órdenes</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#153a7c">
@@ -669,7 +669,10 @@ main{max-width:1180px}
   </section>
   
   <section class="og"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Acerca de</h4>
-    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 10.2</b> · 24/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <p class="about">Kernel Soft · App Orden de servicio<br><b>Versión 10.2 arreglo 1</b> · 24/12/2026<br>Desarrollado por <b>Jeisson Andrés V. S.</b></p>
+    <details class="feat"><summary>Novedades de la versión 10.2 arreglo 1</summary><ul>
+      <li>📄 <b>Total pagado y De más</b> ahora también salen en el <b>PDF</b> y en los mensajes de <b>WhatsApp</b> (orden, cobro y pago recibido), solo cuando tienen valor.</li>
+    </ul></details>
     <details class="feat"><summary>Novedades de la versión 10.2</summary><ul>
       <li>💵 <b>Total pagado y De más</b> en Cobro: si el cliente paga más del total, escribe lo que te dio («Total pagado») o lo que dejó de más («De más») y la app calcula la otra casilla sola.</li>
     </ul></details>
@@ -698,7 +701,7 @@ main{max-width:1180px}
 {
 const $=id=>document.getElementById(id);
 /* v9.5 · capa del APK (Capacitor). En el navegador no hace nada. */
-const APPVER=102,APPBUILD=0,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
+const APPVER=102,APPBUILD=1,NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),KN=NATIVE?Capacitor.Plugins:{},KSN={};
 const b64of=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 if(NATIVE){document.documentElement.classList.add('native');
  /* compartir archivos: se guardan un momento en la caché y se abre el menú de Android */
@@ -788,6 +791,8 @@ function sync(){syncTel();try{syncVideo();syncGVideo();syncIng()}catch(e){}try{i
  const pe=$('pEstado').value;$('pEstado').classList.toggle('pend',pe==='Pendiente');$('pEstado').classList.toggle('paid',pe==='Pagado');$('pEstado').classList.toggle('free',pe.startsWith('Sin cobro'));$('pEstHint').hidden=pe!=='Pendiente';$('pFechaWrap').hidden=pe!=='Pagado';$('confBody').hidden=pe!=='Pagado';$('confHint').hidden=pe==='Pagado';
  try{renderRp()}catch(e){}{const mm2=money();extraCalc(mm2.t);$('pTotal').textContent=cop(mm2.t);$('pSaldo').textContent=mm2.a?`Abonado ${cop(mm2.a)} · saldo ${cop(mm2.s)}`:'';paintCalc(mm2,pe)}syncPay();syncLink()}
 /* v10.2 · Total pagado y De más: escribes una y la app calcula la otra (pExtraSrc guarda cuál escribiste) */
+/* v10.2.1 · línea de Total pagado / De más para los mensajes (solo si tienen valor) */
+const xLine=(xp,xd)=>xp||xd?`Total pagado: ${cop(xp)}${xd?` · De más: ${cop(xd)}`:''}\n`:'';
 function extraCalc(t){const src=$('pExtraSrc').value;if(src==='pagado'){const p=num($('pPagado').value);$('pDeMas').value=p&&p>t?cop(p-t):''}else if(src==='demas'){const x=num($('pDeMas').value);$('pPagado').value=x?cop(t+x):''}}
 $('pPagado').addEventListener('input',()=>{$('pExtraSrc').value=$('pPagado').value.trim()?'pagado':''; if(!$('pPagado').value.trim())$('pDeMas').value=''});
 $('pDeMas').addEventListener('input',()=>{$('pExtraSrc').value=$('pDeMas').value.trim()?'demas':''; if(!$('pDeMas').value.trim())$('pPagado').value=''});
@@ -873,6 +878,7 @@ const shareHrefs=(tel,mail,subj,msg)=>{const ph=intl(tel),e=encodeURIComponent;r
 function payMsg(){const p=payInfo(),m=money(),n=$('cNombre').value.trim(),s=SKUS[+$('sku').value];
  const biz=$('bNombre').value||'Kernel Soft';let t=`Hola${n?' '+n:''}, te saluda *Jeisson Andrés V. S.* de ${biz}. Te comparto el cobro de la orden ${$('num').value} (${s[1]}).\n\n${m.a?`Total del servicio: ${cop(m.t)}\nAbonado: ${cop(m.a)}\nSaldo a pagar: *${cop(m.s)}*`:`Total a pagar: ${cop(m.t)}`}`;
  if(m.d||m.o||m.rep)t+=`\n(Servicio ${cop(m.v)}${m.d?` · descuento${descLbl(m)} -${cop(m.d)}`:''}${m.o?` · visita ${cop(m.o)}`:''}${m.rep?` · repuestos ${cop(m.rep)}`:''})`;
+ {const x=xLine(num($('pPagado').value),num($('pDeMas').value));if(x)t+='\n'+x.trim()}
  t+=payLines($('pMetodo').value,$('pLink').value.trim(),$('payKey').value.trim(),!!orderQr);
  t+=warrTail();return t+`\n\nGracias por confiar en ${biz}.`}
 function warrTail(){const w=warranty(),tel=$('bTel').value.trim(),help=tel?`Si necesitas algo, escríbeme por WhatsApp al *${tel}*.`:'Si necesitas algo, escríbeme por WhatsApp.';
@@ -881,7 +887,7 @@ function warrTail(){const w=warranty(),tel=$('bTel').value.trim(),help=tel?`Si n
 function garMsg(){const n=$('cNombre').value.trim(),biz=$('bNombre').value||'Kernel Soft',eq=[$('eTipo').value==='Otro'?$('eOtro').value:$('eTipo').value,$('eMarca').value,$('eModelo').value].map(x=>(x||'').trim()).filter(Boolean).join(' '),mo=$('gMotivo').value.trim().replace(/[.\s]+$/,''),fo=$('gFechaOut').value,vl=$('gVLink').value.trim();
  return`Hola${n?' '+n:''}, te saluda *Jeisson Andrés V. S.* de ${biz}.\n\n🛠️ *Garantía aplicada* a tu equipo${eq?' ('+eq+')':''}, orden ${$('num').value}.${mo?`\nMotivo: ${mo}.`:''}${fo?`\nEntregado el ${fmtD(fo)}.`:''}${vl?`\n🎥 Video de la garantía: ${vl}`:''}\n\nTe comparto el soporte de la garantía en PDF.`+warrTail()+`\n\nGracias por confiar en ${biz}.`}
 function confMsg(){const n=$('cNombre').value.trim(),sv=SKUS[+$('sku').value][1],biz=$('bNombre').value||'Kernel Soft',m=money(),p=payInfo(),f=$('pFecha').value;
- return`Hola${n?' '+n:''}, te saluda *Jeisson Andrés V. S.* de ${biz}.\n\n✅ *Pago recibido:* confirmo que recibí tu pago de *${cop(m.t)}* por la orden ${$('num').value} (${sv})${f?` el ${fmtD(f)}`:''}${p?` por ${p.name}`:' en efectivo'}. ¡Muchas gracias!\n\nTe comparto el comprobante de pago en PDF.`+warrTail()+`\n\nGracias por confiar en ${biz}.`}
+ return`Hola${n?' '+n:''}, te saluda *Jeisson Andrés V. S.* de ${biz}.\n\n✅ *Pago recibido:* confirmo que recibí tu pago de *${cop(m.t)}* por la orden ${$('num').value} (${sv})${f?` el ${fmtD(f)}`:''}${p?` por ${p.name}`:' en efectivo'}. ¡Muchas gracias!`+(xLine(num($('pPagado').value),num($('pDeMas').value))?'\n'+xLine(num($('pPagado').value),num($('pDeMas').value)).trim():'')+`\n\nTe comparto el comprobante de pago en PDF.`+warrTail()+`\n\nGracias por confiar en ${biz}.`}
 $('payKey').addEventListener('input',()=>{const p=curPay();if(p){p.key=$('payKey').value.trim();savePays()}});
 $('pMetodo').addEventListener('change',()=>{$('payKey').value=defKey();orderQr=defQr();saveDraft();saveMedia();sync()});
 $('qrFile').addEventListener('change',async e=>{const p=curPay(),f=e.target.files[0];e.target.value='';if(!p||!f)return;
@@ -1054,10 +1060,10 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on'
 /* datos de la orden */
 function dataFrom(o,md){const r=o.raw||{},g=k=>String(r[k]??'').trim(),s=SKUS[+g('sku')||0],tipo=g('eTipo')==='Otro'?(g('eOtro')||'Otro'):g('eTipo');const b={};bfields.forEach(el=>b[el.id]=el.value.trim());
  const p=pays.find(x=>x.id===r.pMetodo)||null,pay=p?{id:p.id,name:p.name,key:'payKey' in r?g('payKey'):(p.key||''),qr:md&&('qr' in md)?(md.qr||''):(p.qr||'')}:null;
- return{b,num:o.num,mod:g('modalidad'),fi:fmtD(g('fIngreso')),fe:fmtD(g('fEntrega')),cli:[g('cNombre'),g('cTel'),g('cCorreo')],dir:g('cDir'),tipo,marca:g('eMarca'),modelo:g('eModelo'),serial:g('eSerial'),so:g('eSO'),acceso:g('eAcceso')||'No aplica',acc:g('eAcc'),estado:g('eEstado'),tv:g('tvId'),sku:s,falla:g('falla'),diag:g('diag'),real:g('realizado'),obs:g('obs'),w:warrantyFrom(g),gAplica:g('gAplica')||'No',gMotivo:g('gMotivo'),gIn:fmtD(g('gFechaIn')),gOut:fmtD(g('gFechaOut')),gNotas:g('gNotas'),aut:!!r.autoriza,tec:g('tNombre'),tec2:g('tNombre2'),fEst:g('cFirmaEst'),rec:g('rNombre')||g('cNombre'),m:moneyFrom(r),pay,pEstado:g('pEstado')||'Pendiente',pLink:g('pLink'),pFecha:fmtD(g('pFecha')),vLink:g('vLink'),gVLink:g('gVLink'),fEst:fmtD(g('fEstim')),photos:(md&&md.photos)||[],sigT:md&&md.sigT,sigC:md&&md.sigC}}
+ return{b,num:o.num,mod:g('modalidad'),fi:fmtD(g('fIngreso')),fe:fmtD(g('fEntrega')),cli:[g('cNombre'),g('cTel'),g('cCorreo')],dir:g('cDir'),tipo,marca:g('eMarca'),modelo:g('eModelo'),serial:g('eSerial'),so:g('eSO'),acceso:g('eAcceso')||'No aplica',acc:g('eAcc'),estado:g('eEstado'),tv:g('tvId'),sku:s,falla:g('falla'),diag:g('diag'),real:g('realizado'),obs:g('obs'),w:warrantyFrom(g),gAplica:g('gAplica')||'No',gMotivo:g('gMotivo'),gIn:fmtD(g('gFechaIn')),gOut:fmtD(g('gFechaOut')),gNotas:g('gNotas'),aut:!!r.autoriza,tec:g('tNombre'),tec2:g('tNombre2'),fEst:g('cFirmaEst'),rec:g('rNombre')||g('cNombre'),m:moneyFrom(r),pay,pEstado:g('pEstado')||'Pendiente',xp:num(g('pPagado')),xd:num(g('pDeMas')),pLink:g('pLink'),pFecha:fmtD(g('pFecha')),vLink:g('vLink'),gVLink:g('gVLink'),fEst:fmtD(g('fEstim')),photos:(md&&md.photos)||[],sigT:md&&md.sigT,sigC:md&&md.sigC}}
 function data(){const g=id=>$(id).value.trim();const s=SKUS[+g('sku')];const tipo=g('eTipo')==='Otro'?(g('eOtro')||'Otro'):g('eTipo');
  const b={};bfields.forEach(el=>b[el.id]=el.value.trim());
- return{b,num:g('num'),mod:g('modalidad'),fi:fmtD(g('fIngreso')),fe:fmtD(g('fEntrega')),cli:[g('cNombre'),g('cTel'),g('cCorreo')],dir:g('cDir'),tipo,marca:g('eMarca'),modelo:g('eModelo'),serial:g('eSerial'),so:g('eSO'),acceso:g('eAcceso'),acc:g('eAcc'),estado:g('eEstado'),tv:g('tvId'),sku:s,falla:g('falla'),diag:g('diag'),real:g('realizado'),obs:g('obs'),w:warranty(),gAplica:g('gAplica'),gMotivo:g('gMotivo'),gIn:fmtD(g('gFechaIn')),gOut:fmtD(g('gFechaOut')),gNotas:g('gNotas'),aut:$('autoriza').checked,tec:g('tNombre'),tec2:g('tNombre2'),fEst:g('cFirmaEst'),rec:g('rNombre')||g('cNombre'),m:money(),pay:payInfo(),pEstado:g('pEstado'),pLink:g('pLink'),pFecha:fmtD(g('pFecha')),vLink:g('vLink'),gVLink:g('gVLink'),fEst:fmtD(g('fEstim')),photos,sigT:sigs.sigT.get(),sigC:sigs.sigC.get()}}
+ return{b,num:g('num'),mod:g('modalidad'),fi:fmtD(g('fIngreso')),fe:fmtD(g('fEntrega')),cli:[g('cNombre'),g('cTel'),g('cCorreo')],dir:g('cDir'),tipo,marca:g('eMarca'),modelo:g('eModelo'),serial:g('eSerial'),so:g('eSO'),acceso:g('eAcceso'),acc:g('eAcc'),estado:g('eEstado'),tv:g('tvId'),sku:s,falla:g('falla'),diag:g('diag'),real:g('realizado'),obs:g('obs'),w:warranty(),gAplica:g('gAplica'),gMotivo:g('gMotivo'),gIn:fmtD(g('gFechaIn')),gOut:fmtD(g('gFechaOut')),gNotas:g('gNotas'),aut:$('autoriza').checked,tec:g('tNombre'),tec2:g('tNombre2'),fEst:g('cFirmaEst'),rec:g('rNombre')||g('cNombre'),m:money(),pay:payInfo(),pEstado:g('pEstado'),xp:num(g('pPagado')),xd:num(g('pDeMas')),pLink:g('pLink'),pFecha:fmtD(g('pFecha')),vLink:g('vLink'),gVLink:g('gVLink'),fEst:fmtD(g('fEstim')),photos,sigT:sigs.sigT.get(),sigC:sigs.sigC.get()}}
 
 /* pdf */
 let logoSrc=$('logoImg').src,logoR=34/22.9;
@@ -1125,7 +1131,7 @@ function buildPdf(d,preview){
  if(d.real){section('Servicio realizado');para(d.real.split('\n').filter(s=>s.trim()).map(s=>'•  '+s.replace(/^[\s•·.\-]+/,'')).join('\n'))}
  if(d.obs){section('Observaciones y recomendaciones');para(d.obs)}
  if(d.m.t||d.m.v||d.pEstado.startsWith('Sin cobro')){section('Cobro');const paid=d.pEstado==='Pagado',free=d.pEstado.startsWith('Sin cobro');
-  kv(free?[['Estado del pago',d.pEstado,TEAL]]:[['Valor del servicio',cop(d.m.v)],['Descuento'+descLbl(d.m),d.m.d?'-'+cop(d.m.d):''],['Visita / domicilio',d.m.o?cop(d.m.o):(/[a-z]/i.test($('pDom').value)?$('pDom').value.trim():'')],['Repuestos',(d.m.rl||[]).map(x=>`${x.n} x${x.q} ${x.c?cop(x.q*x.p):'(sin cobro)'}`).join(' · ')],['Total',cop(d.m.t),NAVY],['Abono',d.m.a?cop(d.m.a):''],['Saldo',d.m.a?cop(d.m.s):''],['Medio de pago',d.pay?'Transferencia · '+d.pay.name:'Efectivo'],['Estado del pago',d.pEstado,paid?GREEN:free?TEAL:RED],['Fecha de pago',paid?d.pFecha:''],['Llave',d.pay&&d.pay.key]],2);
+  kv(free?[['Estado del pago',d.pEstado,TEAL]]:[['Valor del servicio',cop(d.m.v)],['Descuento'+descLbl(d.m),d.m.d?'-'+cop(d.m.d):''],['Visita / domicilio',d.m.o?cop(d.m.o):(/[a-z]/i.test($('pDom').value)?$('pDom').value.trim():'')],['Repuestos',(d.m.rl||[]).map(x=>`${x.n} x${x.q} ${x.c?cop(x.q*x.p):'(sin cobro)'}`).join(' · ')],['Total',cop(d.m.t),NAVY],['Abono',d.m.a?cop(d.m.a):''],['Saldo',d.m.a?cop(d.m.s):''],['Total pagado',d.xp?cop(d.xp):''],['De más',d.xd?cop(d.xd):''],['Medio de pago',d.pay?'Transferencia · '+d.pay.name:'Efectivo'],['Estado del pago',d.pEstado,paid?GREEN:free?TEAL:RED],['Fecha de pago',paid?d.pFecha:''],['Llave',d.pay&&d.pay.key]],2);
   if(paid){ensure(16);doc.setDrawColor(...GREEN);doc.setLineWidth(.8);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...GREEN);const st='PAGADO'+(d.pFecha?'  ·  '+d.pFecha:''),sw2=doc.getTextWidth(st)+12;doc.roundedRect(M+1,y,sw2,11,2,2,'S');doc.text(st,M+7,y+7.5);y+=16}
   if(d.pLink&&!paid&&!free){const u=/^https?:\/\//i.test(d.pLink)?d.pLink:'https://'+d.pLink;doc.setFontSize(10);const ls=doc.splitTextToSize(u,W-2);ensure(8+ls.length*4.8);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.text('LINK DE PAGO (TOCA PARA PAGAR)',M+1,y+2.5);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...NAVY);doc.setDrawColor(...NAVY);doc.setLineWidth(.2);
    ls.forEach((l,k)=>{const ly=y+7+k*4.8,lw=doc.getTextWidth(l);doc.text(l,M+1,ly);doc.line(M+1,ly+.8,M+1+lw,ly+.8);doc.link(M+1,ly-3.6,lw,4.8,{url:u})});y+=4+ls.length*4.8+3}
@@ -1171,7 +1177,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pvSheet').hidde
 /* compartir por whatsapp */
 function waText(){const d=data(),gt=wText(d.w);const eq=[d.tipo,d.marca,d.modelo].filter(Boolean).join(' ');
  return `Hola${d.cli[0]?' '+d.cli[0]:''}, te comparto la orden de servicio ${d.num} de ${d.b.bNombre||'Kernel Soft'}.\n\n`+
-  (eq?`Equipo: ${eq}${d.serial?' (S/N '+d.serial+')':''}\n`:'')+`Servicio: ${d.sku[1]}\n`+(d.fe?`Entrega: ${d.fe}\n`:'')+(d.pEstado.startsWith('Sin cobro')?`Valor: ${d.pEstado}\n`:d.m.t?(d.pEstado==='Pagado'?`Pago recibido: ${cop(d.m.t)}${d.pFecha?' el '+d.pFecha:''}. ¡Gracias!\n`:`Total: ${cop(d.m.t)} · ${d.pEstado}\n`):'')+(d.pLink&&d.pEstado==='Pendiente'?`Link de pago: ${d.pLink}\n`:'')+`${gt}\n\nTe envío el PDF con todo el detalle y las evidencias.`}
+  (eq?`Equipo: ${eq}${d.serial?' (S/N '+d.serial+')':''}\n`:'')+`Servicio: ${d.sku[1]}\n`+(d.fe?`Entrega: ${d.fe}\n`:'')+(d.pEstado.startsWith('Sin cobro')?`Valor: ${d.pEstado}\n`:d.m.t?(d.pEstado==='Pagado'?`Pago recibido: ${cop(d.m.t)}${d.pFecha?' el '+d.pFecha:''}. ¡Gracias!\n`:`Total: ${cop(d.m.t)} · ${d.pEstado}\n`)+xLine(d.xp,d.xd):'')+(d.pLink&&d.pEstado==='Pendiente'?`Link de pago: ${d.pLink}\n`:'')+`${gt}\n\nTe envío el PDF con todo el detalle y las evidencias.`}
 const waHref=()=>{const ph=intl($('waNum').value);return`https://wa.me/${ph}?text=${encodeURIComponent($('waMsg').value)}`};
 const syncWa=()=>$('waOpen').href=waHref();
 function closeWa(){$('waSheet').hidden=true}
@@ -1183,7 +1189,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeWa()});
 $('waOpen').addEventListener('click',e=>{if(!intl($('waNum').value)){e.preventDefault();toast('Escribe el número de WhatsApp');$('waNum').focus()}});
 
 $('waCopy').addEventListener('click',async()=>{const d=data();const L=(k,v)=>v?`${k}: ${v}\n`:'';const w=d.w,gt=wText(w);
- const t=`*${d.b.bNombre} · Orden ${d.num}*\n`+L('Ingreso',d.fi)+L('Entrega',d.fe)+L('Cliente',d.cli[0])+`\n*Equipo*\n`+L('Tipo',d.tipo)+L('Marca / modelo',[d.marca,d.modelo].filter(Boolean).join(' '))+L('Serial',d.serial)+L('TeamViewer',d.tv)+`\n*Servicio*\n${d.sku[1]} (${d.sku[0]})\n`+L('Falla',d.falla)+L('Diagnóstico',d.diag)+(d.real?`Realizado:\n${d.real}\n`:'')+L('Observaciones',d.obs)+(d.m.t?`\n*Cobro*\nTotal: ${cop(d.m.t)} · ${d.pEstado}\n`:'')+`\n*Garantía*\n${gt}\n`+(d.gAplica==='Sí'?L('Garantía aplicada · motivo',d.gMotivo):'');
+ const t=`*${d.b.bNombre} · Orden ${d.num}*\n`+L('Ingreso',d.fi)+L('Entrega',d.fe)+L('Cliente',d.cli[0])+`\n*Equipo*\n`+L('Tipo',d.tipo)+L('Marca / modelo',[d.marca,d.modelo].filter(Boolean).join(' '))+L('Serial',d.serial)+L('TeamViewer',d.tv)+`\n*Servicio*\n${d.sku[1]} (${d.sku[0]})\n`+L('Falla',d.falla)+L('Diagnóstico',d.diag)+(d.real?`Realizado:\n${d.real}\n`:'')+L('Observaciones',d.obs)+(d.m.t?`\n*Cobro*\nTotal: ${cop(d.m.t)} · ${d.pEstado}\n`+xLine(d.xp,d.xd):'')+`\n*Garantía*\n${gt}\n`+(d.gAplica==='Sí'?L('Garantía aplicada · motivo',d.gMotivo):'');
  try{await navigator.clipboard.writeText(t);toast('Resumen copiado')}catch(e){toast('No se pudo copiar')}});
 
 let armed=false;
@@ -1783,7 +1789,7 @@ setTimeout(()=>ntCheck(false),4000);document.addEventListener('visibilitychange'
   if(/^Datos del negocio/.test(t))return[[$('bNombre').value,$('bTel').value].filter(Boolean).join(' · ')||'Sin datos',''];
   if(/^Respaldo/.test(t)){if(nube.on())return['En Google · copia cada noche',''];const l=store.get('ks-lastbk');return[l?'Último: '+new Date(l).toLocaleDateString('es-CO'):'Aún sin respaldo',l?'':'pend']}
   if(/^Zona/.test(t))return['Limpiar la orden en pantalla',''];
-  if(/^Acerca/.test(t))return['Versión 10.2 · Jeisson Andrés V. S.',''];
+  if(/^Acerca/.test(t))return['Versión 10.2 arreglo 1 · Jeisson Andrés V. S.',''];
  }catch(e){}return['','']};
  window.optSums=()=>rows.forEach(r=>{const[x,c]=sum(r.t),sm=r.b.querySelector('small');sm.textContent=x;sm.className=c;sm.hidden=!x});
  window.optGo=(s,t)=>{cur=s;list.hidden=true;rows.forEach(r=>r.s.hidden=r.s!==s);const d=s.querySelector('details');if(d)d.open=true;$('optTitle').textContent=t;$('optBack').hidden=false;s.classList.remove('slin','slback');void s.offsetWidth;s.classList.add('slin');box.scrollTop=0};
